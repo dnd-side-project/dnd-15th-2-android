@@ -10,6 +10,7 @@ navigation3Core = "1.1.4"
 composeBom = "2026.06.01"
 material = "1.14.0"
 coil = "3.5.0"
+paging = "3.5.3"
 ksp = "2.3.6"
 hilt = "2.60.1"
 hiltNavigationCompose = "1.4.0"
@@ -89,6 +90,10 @@ play-services-location = { group = "com.google.android.gms", name = "play-servic
 mapbox-maps-android = { module = "com.mapbox.maps:android-ndk27", version.ref = "mapbox" }
 mapbox-maps-compose = { module = "com.mapbox.extension:maps-compose-ndk27", version.ref = "mapbox" }
 
+androidx-paging-common = { group = "androidx.paging", name = "paging-common", version.ref = "paging" }
+androidx-paging-compose = { group = "androidx.paging", name = "paging-compose", version.ref = "paging" }
+androidx-paging-testing = { group = "androidx.paging", name = "paging-testing", version.ref = "paging" }
+
 timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "timber" }
 
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -115,6 +120,7 @@ ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }
 qello-android-application = { id = "qello.android.application" }
 qello-android-library = { id = "qello.android.library" }
 qello-android-compose = { id = "qello.android.compose" }
+qello-android-paging = { id = "qello.android.paging"}
 qello-android-coil = { id = "qello.android.coil" }
 qello-android-hilt = { id = "qello.android.hilt" }
 qello-android-network = { id = "qello.android.network" }
