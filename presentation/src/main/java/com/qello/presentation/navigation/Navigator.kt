@@ -42,6 +42,13 @@ class Navigator(val state: NavigationState) {
         }
     }
 
+    /** 딥링크로 만든 백스택을 적용한다. 첫 키는 top-level key 여야 한다. */
+    fun applyBackStack(backStack: List<NavKey>) {
+        val root = backStack.firstOrNull() ?: return
+        resetTo(root)
+        backStack.drop(1).forEach(::navigate)
+    }
+
     /** 현재 스택을 [key] 하나로 바꾼다. 이전 화면으로 돌아가면 안 될 때 쓴다. (가입 완료 → Welcome) */
     fun replaceCurrentStack(key: NavKey) {
         state.currentSubStack.apply {
