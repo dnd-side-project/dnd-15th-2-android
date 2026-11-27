@@ -3,6 +3,7 @@ package com.qello.data.di
 import com.qello.data.repository.DirectionRepositoryImpl
 import com.qello.data.repository.InboxRepositoryImpl
 import com.qello.data.repository.MediaRepositoryImpl
+import com.qello.data.repository.NotificationRepositoryImpl
 import com.qello.data.repository.ProfileRepositoryImpl
 import com.qello.data.repository.QuestionRepositoryImpl
 import com.qello.data.repository.ReportRepositoryImpl
@@ -11,6 +12,7 @@ import com.qello.data.repository.UserAccountRepositoryImpl
 import com.qello.domain.repository.DirectionRepository
 import com.qello.domain.repository.InboxRepository
 import com.qello.domain.repository.MediaRepository
+import com.qello.domain.repository.NotificationRepository
 import com.qello.domain.repository.ProfileRepository
 import com.qello.domain.repository.QuestionRepository
 import com.qello.domain.repository.ReportRepository
@@ -73,4 +75,10 @@ interface RepositoryModule {
     fun bindsReportRepository(
         impl: ReportRepositoryImpl,
     ): ReportRepository
+
+    @Binds
+    @Singleton
+    fun bindsNotificationRepository(
+        impl: NotificationRepositoryImpl,
+    ): NotificationRepository
 }
