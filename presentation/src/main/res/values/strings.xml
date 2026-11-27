@@ -157,4 +157,31 @@
     <string name="report_reason_impersonation">사칭</string>
     <string name="report_reason_illegal_or_dangerous">불법 거래 및 위험 행동</string>
     <string name="report_reason_other">기타</string>
+
+    <!-- 푸시 알림 -->
+    <string name="push_channel_name">Qello 알림</string>
+    <string name="push_channel_description">새 질문과 답변 소식을 알려드려요.</string>
+    <string name="push_direction_post_received_title">새 질문이 도착했어요</string>
+    <string name="push_direction_post_received_body">어딘가에서 보낸 질문이 도착했어요.</string>
+    <string name="push_direction_post_received_body_grouped">새 질문 %1$d개가 도착했어요.</string>
+    <string name="push_direction_post_received_body_remaining">어딘가에서 보낸 질문이 도착했어요. 답변 시간이 끝나기 전에 확인해보세요.</string>
+    <string name="push_direction_post_received_body_grouped_remaining">새 질문 %1$d개가 도착했어요. 답변 시간이 끝나기 전에 확인해보세요.</string>
+    <string name="push_answer_received_title">새 답변이 도착했어요</string>
+    <string name="push_answer_received_body">내 질문에 답변이 달렸어요.</string>
+    <string name="push_answer_received_body_grouped">새 답변 %1$d개가 도착했어요.</string>
+    <string name="push_answer_reacted_title">내 답변에 반응이 왔어요</string>
+    <string name="push_answer_reacted_body">누군가 내 답변에 반응했어요.</string>
+    <string name="push_answer_reacted_body_grouped">내 답변에 반응 %1$d개가 왔어요.</string>
+    <string name="push_report_resolved_title">신고 처리가 끝났어요</string>
+    <string name="push_report_resolved_body">접수한 신고의 결과를 확인해보세요.</string>
+    <string name="push_report_resolved_body_grouped">신고 %1$d건의 처리가 끝났어요.</string>
+    <string name="push_question_proposal_reviewed_title">제안한 질문이 검토됐어요</string>
+    <string name="push_question_proposal_reviewed_body">내가 제안한 질문의 결과를 확인해보세요.</string>
+    <string name="push_question_proposal_reviewed_body_grouped">제안한 질문 %1$d개가 검토됐어요.</string>
+    <string name="push_question_recommended_title">추천 질문이 도착했어요</string>
+    <string name="push_question_recommended_body">지금 답하기 좋은 질문을 골라봤어요.</string>
+    <string name="push_question_recommended_body_grouped">추천 질문 %1$d개가 도착했어요.</string>
+    <string name="push_unknown_title">Qello</string>
+    <string name="push_unknown_body">새 알림이 도착했어요.</string>
+    <string name="push_unknown_body_grouped">새 알림 %1$d개가 도착했어요.</string>
 </resources>
