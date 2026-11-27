@@ -5,6 +5,7 @@ import com.qello.data.repository.InboxRepositoryImpl
 import com.qello.data.repository.MediaRepositoryImpl
 import com.qello.data.repository.NotificationRepositoryImpl
 import com.qello.data.repository.ProfileRepositoryImpl
+import com.qello.data.repository.PushDeviceRepositoryImpl
 import com.qello.data.repository.QuestionRepositoryImpl
 import com.qello.data.repository.ReportRepositoryImpl
 import com.qello.data.repository.SentPostRepositoryImpl
@@ -14,6 +15,7 @@ import com.qello.domain.repository.InboxRepository
 import com.qello.domain.repository.MediaRepository
 import com.qello.domain.repository.NotificationRepository
 import com.qello.domain.repository.ProfileRepository
+import com.qello.domain.repository.PushDeviceRepository
 import com.qello.domain.repository.QuestionRepository
 import com.qello.domain.repository.ReportRepository
 import com.qello.domain.repository.SentPostRepository
@@ -81,4 +83,10 @@ interface RepositoryModule {
     fun bindsNotificationRepository(
         impl: NotificationRepositoryImpl,
     ): NotificationRepository
+
+    @Binds
+    @Singleton
+    fun bindsPushDeviceRepository(
+        impl: PushDeviceRepositoryImpl,
+    ): PushDeviceRepository
 }
