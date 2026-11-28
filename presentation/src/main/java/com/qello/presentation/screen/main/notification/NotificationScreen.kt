@@ -169,7 +169,6 @@ fun NotificationScreen(
                                 NotificationTab.ALL -> Unit
                             }
                         },
-                        onMoreClick = {},
                     )
                 }
             }

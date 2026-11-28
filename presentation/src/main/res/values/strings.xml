@@ -158,6 +158,9 @@
     <string name="report_reason_illegal_or_dangerous">불법 거래 및 위험 행동</string>
     <string name="report_reason_other">기타</string>
 
+    <!-- 알림함 -->
+    <string name="notification_item_unread_state">안 읽은 알림</string>
+
     <!-- 푸시 알림 -->
     <string name="push_channel_name">Qello 알림</string>
     <string name="push_channel_description">새 질문과 답변 소식을 알려드려요.</string>
