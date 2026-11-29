@@ -7,7 +7,6 @@ import androidx.paging.cachedIn
 import androidx.paging.filter
 import androidx.paging.map
 import com.qello.domain.model.NotificationTargetDecision
-import com.qello.domain.model.NotificationTargetFallback
 import com.qello.domain.permission.PermissionChecker
 import com.qello.domain.repository.NotificationRepository
 import com.qello.domain.result.AppResult
@@ -169,15 +168,12 @@ class NotificationViewModel @Inject constructor(
     }
 
     private suspend fun handleTargetDecision(item: NotificationItemUiModel, decision: NotificationTargetDecision) {
-        if (decision.navigable) {
-            item.type.toDestination()?.let { _sideEffect.send(NotificationSideEffect.NavigateTo(it)) }
-            return
+        val event = if (decision.navigable) {
+            item.type.toDestination()?.let { NotificationSideEffect.NavigateTo(it) } ?: return
+        } else {
+            NotificationSideEffect.ShowSnackbar(decision.reason.toUnavailableMessageRes())
         }
-
-        _sideEffect.send(NotificationSideEffect.ShowSnackbar(decision.reason.toUnavailableMessageRes()))
-        if (decision.fallback == NotificationTargetFallback.FEED_HOME) {
-            _sideEffect.send(NotificationSideEffect.NavigateTo(NotificationDestination.Home))
-        }
+        _sideEffect.send(event)
     }
 
     private fun markRead(notificationId: Long) {

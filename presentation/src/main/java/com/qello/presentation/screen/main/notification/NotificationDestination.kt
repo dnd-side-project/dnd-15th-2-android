@@ -10,6 +10,4 @@ sealed interface NotificationDestination {
     data object QuestionSuggestList : NotificationDestination
 
     data object QuestionCompose : NotificationDestination
-
-    data object Home : NotificationDestination
 }

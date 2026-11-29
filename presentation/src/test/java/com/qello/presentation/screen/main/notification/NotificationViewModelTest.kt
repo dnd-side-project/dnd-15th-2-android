@@ -252,7 +252,7 @@ class NotificationViewModelTest {
     }
 
     @Test
-    fun `갈 수 없는 글이면 이유를 알리고, 대체 목적지가 홈이면 홈으로 보낸다`() = runTest {
+    fun `갈 수 없는 글이면 대체 목적지가 있어도 이동하지 않고 이유만 알린다`() = runTest {
         repository.cards = listOf(card(id = 1L, type = NotificationType.ANSWER_RECEIVED))
         repository.targetDecision = NotificationTargetDecision(
             navigable = false,
@@ -266,7 +266,7 @@ class NotificationViewModelTest {
             viewModel.onNotificationClick(item(id = 1L, type = NotificationType.ANSWER_RECEIVED, hasTarget = true))
 
             assertEquals(NotificationSideEffect.ShowSnackbar(R.string.notification_unavailable_gone), awaitItem())
-            assertEquals(NotificationSideEffect.NavigateTo(NotificationDestination.Home), awaitItem())
+            expectNoEvents()
         }
     }
 
