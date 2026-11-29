@@ -16,12 +16,15 @@ import androidx.compose.ui.window.DialogProperties
 import com.qello.presentation.designsystem.component.button.QelloSmallButton
 import com.qello.presentation.designsystem.component.spacer.QelloSpacer
 import com.qello.presentation.designsystem.component.text.QelloText
+import com.qello.presentation.designsystem.theme.QelloStateThemeColors
 import com.qello.presentation.designsystem.theme.QelloTheme
 
 /**
  * 버튼 두 개를 가지는 Qello 기본 다이얼로그.
  * @param onDismissRequest 뒤로가기 / 다이얼로그 바깥 영역 탭. 기본값은 [onDismissClick]과
  *   동일하며, 두 경로를 다르게 처리해야 할 때만 별도로 넘긴다.
+ * @param dismissColors 왼쪽(취소) 버튼 색. 기본은 어두운 버튼.
+ * @param confirmColors 오른쪽(확인) 버튼 색. 삭제처럼 위험한 동작이면 다른 색을 넘긴다.
  */
 @Composable
 fun QelloDialog(
@@ -33,6 +36,8 @@ fun QelloDialog(
     modifier: Modifier = Modifier,
     description: String? = null,
     onDismissRequest: () -> Unit = onDismissClick,
+    dismissColors: QelloStateThemeColors = QelloTheme.buttonColors.darkButtonColors,
+    confirmColors: QelloStateThemeColors = QelloTheme.buttonColors.lightButtonColors,
 ) {
     QelloDialogContainer(
         onDismissRequest = onDismissRequest,
@@ -58,12 +63,13 @@ fun QelloDialog(
         ) {
             QelloSmallButton(
                 text = dismissText,
-                colors = QelloTheme.buttonColors.darkButtonColors,
+                colors = dismissColors,
                 onClick = onDismissClick,
                 modifier = Modifier.weight(1f),
             )
             QelloSmallButton(
                 text = confirmText,
+                colors = confirmColors,
                 onClick = onConfirmClick,
                 modifier = Modifier.weight(1f),
             )
