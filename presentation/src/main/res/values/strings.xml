@@ -64,6 +64,12 @@
     <string name="error_location_unavailable">지금은 위치 기능을 사용할 수 없어요</string>
     <string name="error_location_account_restricted">이 계정은 위치 기능을 사용할 수 없어요</string>
 
+    <string name="location_consent_title">위치 정보 이용 동의</string>
+    <string name="location_consent_description">주변 사람에게 질문을 보내고 받으려면 위치 정보 이용에 동의해 주세요</string>
+    <string name="location_consent_version">약관 버전 %1$s</string>
+    <string name="location_consent_agree">동의하기</string>
+    <string name="location_consent_not_published">아직 약관이 준비되지 않았어요</string>
+
     <string name="nickname_error_duplicated">이미 사용 중인 닉네임이에요</string>
     <string name="nickname_error_inappropriate">사용할 수 없는 닉네임이에요</string>
 

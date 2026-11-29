@@ -4,6 +4,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.qello.presentation.navigation.Navigator
 import com.qello.presentation.screen.main.MainScreen
+import com.qello.presentation.screen.main.consent.LocationConsentRoute
 import com.qello.presentation.screen.main.notification.NotificationScreen
 import com.qello.presentation.screen.main.question.complete.QuestionCompleteScreen
 import com.qello.presentation.screen.main.question.complete.QuestionCompleteType
@@ -35,6 +36,13 @@ fun EntryProviderScope<NavKey>.mainEntries(
             onNavigateToSentQuestion = { navigator.navigate(MainNavKey.SentQuestionList) },
             onNavigateToQuestionSuggestList = { navigator.navigate(MainNavKey.QuestionSuggestList) },
             onNavigateToSetting = { navigator.navigate(MainNavKey.Setting) },
+        )
+    }
+
+    entry<MainNavKey.LocationConsent> {
+        LocationConsentRoute(
+            onClose = { navigator.goBack() },
+            showSnackbar = showSnackbar,
         )
     }
 
