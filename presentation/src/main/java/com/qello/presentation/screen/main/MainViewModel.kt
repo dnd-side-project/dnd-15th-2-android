@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -30,18 +29,19 @@ class MainViewModel @Inject constructor(
 
     init {
         combine(
-            locationConsentRepository.consent.onEach { consent ->
-                if (consent?.consented == false) presenceSent = false
-            },
+            locationConsentRepository.consent,
             location,
         ) { consent, snapshot ->
+            if (consent?.consented == false) presenceSent = false
             if (consent?.consented == true && snapshot != null && !presenceSent) {
                 presenceSent = true
-                directionRepository.updatePresence(
-                    latitude = snapshot.latitude,
-                    longitude = snapshot.longitude,
-                    accuracyMeters = snapshot.accuracyMeters,
-                )
+                viewModelScope.launch {
+                    directionRepository.updatePresence(
+                        latitude = snapshot.latitude,
+                        longitude = snapshot.longitude,
+                        accuracyMeters = snapshot.accuracyMeters,
+                    )
+                }
             }
         }.launchIn(viewModelScope)
 

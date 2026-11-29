@@ -221,6 +221,41 @@ class MainViewModelTest {
         coVerify(exactly = 2) { directionRepository.updatePresence(37.0, 127.0, 10.0, true) }
     }
 
+    @Test
+    fun withdraw_during_inflight_presence_then_reconsent_resends() = runTest {
+        refreshReturns(consented = true)
+        val started = CompletableDeferred<Unit>()
+        val response = CompletableDeferred<Unit>()
+        val consentAtCalls = mutableListOf<Boolean?>()
+        coEvery { directionRepository.updatePresence(any(), any(), any(), any()) } coAnswers {
+            consentAtCalls += consentFlow.value?.consented
+            started.complete(Unit)
+            response.await()
+        }
+        val viewModel = createViewModel()
+        viewModel.onLocationObtained(37.0, 127.0, 10.0)
+        runCurrent()
+        started.await()
+
+        viewModel.onLocationObtained(38.0, 128.0, 20.0)
+        runCurrent()
+        viewModel.onLocationObtained(39.0, 129.0, 30.0)
+        runCurrent()
+        consentFlow.value = LocationConsent(false, "dev-v1")
+        runCurrent()
+        response.complete(Unit)
+        runCurrent()
+
+        assertEquals(listOf(true), consentAtCalls)
+
+        consentFlow.value = LocationConsent(true, "dev-v1")
+        runCurrent()
+
+        coVerify(exactly = 2) { directionRepository.updatePresence(any(), any(), any(), any()) }
+        coVerify(exactly = 1) { directionRepository.updatePresence(39.0, 129.0, 30.0, true) }
+        assertEquals(listOf(true, true), consentAtCalls)
+    }
+
     private fun refreshReturns(consented: Boolean) {
         val result = LocationConsent(consented, "dev-v1")
         coEvery { locationConsentRepository.refresh() } coAnswers {
