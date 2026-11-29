@@ -36,6 +36,8 @@ fun EntryProviderScope<NavKey>.mainEntries(
             onNavigateToSentQuestion = { navigator.navigate(MainNavKey.SentQuestionList) },
             onNavigateToQuestionSuggestList = { navigator.navigate(MainNavKey.QuestionSuggestList) },
             onNavigateToSetting = { navigator.navigate(MainNavKey.Setting) },
+            onNavigateToLocationConsent = { navigator.navigate(MainNavKey.LocationConsent) },
+            showSnackbar = showSnackbar,
         )
     }
 
