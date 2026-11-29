@@ -3,6 +3,7 @@ package com.qello.data.di
 import com.qello.data.remote.datasource.AuthDataSource
 import com.qello.data.remote.datasource.DirectionDataSource
 import com.qello.data.remote.datasource.InboxDataSource
+import com.qello.data.remote.datasource.LocationConsentDataSource
 import com.qello.data.remote.datasource.MediaDataSource
 import com.qello.data.remote.datasource.ProfileDataSource
 import com.qello.data.remote.datasource.QuestionDataSource
@@ -11,6 +12,7 @@ import com.qello.data.remote.datasource.SentPostDataSource
 import com.qello.data.remote.datasource.impl.AuthDataSourceImpl
 import com.qello.data.remote.datasource.impl.DirectionDataSourceImpl
 import com.qello.data.remote.datasource.impl.InboxDataSourceImpl
+import com.qello.data.remote.datasource.impl.LocationConsentDataSourceImpl
 import com.qello.data.remote.datasource.impl.MediaDataSourceImpl
 import com.qello.data.remote.datasource.impl.ProfileDataSourceImpl
 import com.qello.data.remote.datasource.impl.QuestionDataSourceImpl
@@ -49,6 +51,11 @@ interface DataSourceModule {
     fun bindsInboxDataSource(
         impl: InboxDataSourceImpl,
     ): InboxDataSource
+
+    @Binds
+    fun bindsLocationConsentDataSource(
+        impl: LocationConsentDataSourceImpl,
+    ): LocationConsentDataSource
 
     @Binds
     fun bindsSentPostDataSource(
