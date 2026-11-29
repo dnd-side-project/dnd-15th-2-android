@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.qello.domain.repository.DirectionRepository
 import com.qello.domain.result.AppResult
+import com.qello.domain.result.LocationFeatureError
 import com.qello.domain.result.asResult
+import com.qello.domain.result.toLocationFeatureError
 import com.qello.presentation.mapper.toMessageRes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -66,7 +68,13 @@ class QuestionDirectionViewModel @Inject constructor(
 
                     is AppResult.Error -> {
                         isSending.value = false
-                        _sideEffect.send(QuestionDirectionSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(
+                            if (result.error.toLocationFeatureError() == LocationFeatureError.CONSENT_REQUIRED) {
+                                QuestionDirectionSideEffect.NavigateToLocationConsent
+                            } else {
+                                QuestionDirectionSideEffect.ShowSnackbar(result.error.toMessageRes())
+                            },
+                        )
                     }
                 }
             }

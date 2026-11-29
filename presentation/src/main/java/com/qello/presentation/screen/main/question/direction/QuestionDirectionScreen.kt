@@ -40,6 +40,7 @@ fun QuestionDirectionScreen(
     approvedQuestionId: Long,
     onBack: () -> Unit,
     onSendComplete: () -> Unit,
+    onNavigateToLocationConsent: () -> Unit,
     showSnackbar: suspend (message: String) -> Unit,
     viewModel: QuestionDirectionViewModel = hiltViewModel(),
 ) {
@@ -50,6 +51,7 @@ fun QuestionDirectionScreen(
         viewModel.sideEffect.collect { effect ->
             when (effect) {
                 QuestionDirectionSideEffect.NavigateToComplete -> onSendComplete()
+                QuestionDirectionSideEffect.NavigateToLocationConsent -> onNavigateToLocationConsent()
                 is QuestionDirectionSideEffect.ShowSnackbar -> showSnackbar(resources.getString(effect.message))
             }
         }

@@ -74,6 +74,7 @@ fun EntryProviderScope<NavKey>.mainEntries(
             onSendComplete = {
                 navigator.navigate(MainNavKey.QuestionComplete(type = QuestionCompleteType.SEND_QUESTION))
             },
+            onNavigateToLocationConsent = { navigator.navigate(MainNavKey.LocationConsent) },
             showSnackbar = showSnackbar,
         )
     }
