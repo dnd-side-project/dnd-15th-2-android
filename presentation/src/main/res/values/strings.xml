@@ -111,6 +111,12 @@
     <string name="setting_menu_question_suggest">질문 제안 확인</string>
     <string name="setting_menu_report_history">신고 조회</string>
     <string name="setting_menu_app_info">앱 정보</string>
+    <string name="setting_menu_location_withdraw">위치 정보 이용 동의 철회</string>
+    <string name="setting_withdraw_dialog_title">위치 정보 이용 동의를 철회할까요?</string>
+    <string name="setting_withdraw_dialog_description">철회하면 위치 기반 질문을 보내거나 받을 수 없어요. 이미 보낸 질문글은 취소되지 않아요.</string>
+    <string name="setting_withdraw_dialog_confirm">철회하기</string>
+    <string name="setting_withdraw_dialog_dismiss">취소</string>
+    <string name="setting_withdraw_success">위치 정보 이용 동의를 철회했어요</string>
     <string name="profile_edit_title">프로필 편집</string>
     <string name="report_history_title">신고 목록</string>
     <string name="app_info_title">앱 정보</string>
