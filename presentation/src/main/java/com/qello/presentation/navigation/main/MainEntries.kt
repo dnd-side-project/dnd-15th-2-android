@@ -4,7 +4,8 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.qello.presentation.navigation.Navigator
 import com.qello.presentation.screen.main.MainScreen
-import com.qello.presentation.screen.main.notification.NotificationScreen
+import com.qello.presentation.screen.main.notification.NotificationDestination
+import com.qello.presentation.screen.main.notification.NotificationRoute
 import com.qello.presentation.screen.main.question.complete.QuestionCompleteScreen
 import com.qello.presentation.screen.main.question.complete.QuestionCompleteType
 import com.qello.presentation.screen.main.question.complete.toContent
@@ -87,14 +88,10 @@ fun EntryProviderScope<NavKey>.mainEntries(
     }
 
     entry<MainNavKey.Notification> {
-        NotificationScreen(
+        NotificationRoute(
             onBack = { navigator.goBack() },
-            onNavigateToReceivedDetail = { id ->
-                navigator.navigate(MainNavKey.ReceivedQuestionDetail(questionId = id))
-            },
-            onNavigateToSentDetail = { id ->
-                navigator.navigate(MainNavKey.SentQuestionDetail(questionId = id))
-            },
+            onNavigate = { destination -> navigator.navigate(destination.toNavKey()) },
+            showSnackbar = showSnackbar,
         )
     }
 
@@ -208,4 +205,12 @@ fun EntryProviderScope<NavKey>.mainEntries(
     entry<MainNavKey.AppInfo> {
         AppInfoScreen(onBack = { navigator.goBack() })
     }
+}
+
+private fun NotificationDestination.toNavKey(): MainNavKey = when (this) {
+    NotificationDestination.ReceivedQuestionList -> MainNavKey.ReceivedQuestionList
+    NotificationDestination.SentQuestionList -> MainNavKey.SentQuestionList
+    NotificationDestination.ReportHistory -> MainNavKey.ReportHistory
+    NotificationDestination.QuestionSuggestList -> MainNavKey.QuestionSuggestList
+    NotificationDestination.QuestionCompose -> MainNavKey.QuestionCompose
 }
