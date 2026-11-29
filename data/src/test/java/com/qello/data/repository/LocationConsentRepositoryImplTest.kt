@@ -8,6 +8,10 @@ import com.qello.domain.result.AppError
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -59,6 +63,20 @@ class LocationConsentRepositoryImplTest {
         val expected = LocationConsent(false, null)
         assertEquals(expected, result)
         assertEquals(expected, repo.consent.value)
+    }
+
+    @Test
+    fun stale_refresh_does_not_overwrite_withdraw() = runTest {
+        val response = CompletableDeferred<LocationConsentResponse>()
+        coEvery { dataSource.getCurrent() } coAnswers { response.await() }
+        coEvery { dataSource.withdraw() } returns LocationConsentResponse(false, "dev-v1")
+
+        val refresh = launch(start = CoroutineStart.UNDISPATCHED) { repo.refresh() }
+        val withdraw = launch(start = CoroutineStart.UNDISPATCHED) { repo.withdraw() }
+        response.complete(LocationConsentResponse(true, "dev-v1"))
+        joinAll(refresh, withdraw)
+
+        assertEquals(false, repo.consent.value?.consented)
     }
 
     @Test
