@@ -13,7 +13,7 @@ import com.qello.domain.model.PostRecipientStatus
 internal fun InboxCardResponse.toDomain(): InboxCard = InboxCard(
     postRecipientId = postRecipientId,
     postId = postId,
-    status = PostRecipientStatus.valueOf(status),
+    status = status.toEnumOrDefault(PostRecipientStatus.UNKNOWN),
     questionText = questionText,
     bodyText = bodyText,
     media = media.map { it.toDomain() },

@@ -10,12 +10,12 @@ import com.qello.presentation.model.ReportDetailUiModel
 import com.qello.presentation.model.ReportStatusUi
 import com.qello.presentation.model.ReportUiModel
 
-// 추가 정보 요청(MORE_INFO_REQUIRED)은 앱에 제출 흐름이 없어 사용자가 할 수 있는 일이 없으므로 검토중으로 보여준다.
 internal fun ReportStatus.toUi(): ReportStatusUi = when (this) {
     ReportStatus.RECEIVED,
     ReportStatus.AUTO_HIDDEN,
     ReportStatus.UNDER_REVIEW,
     ReportStatus.MORE_INFO_REQUIRED,
+    ReportStatus.UNKNOWN,
     -> ReportStatusUi.REVIEWING
 
     ReportStatus.ACTIONED -> ReportStatusUi.ACTIONED

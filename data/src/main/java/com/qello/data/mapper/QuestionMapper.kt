@@ -9,7 +9,7 @@ import com.qello.domain.model.RecommendedQuestion
 internal fun QuestionProposalResponse.toDomain(): QuestionProposal = QuestionProposal(
     id = id,
     proposedText = proposedText,
-    status = QuestionProposalStatus.valueOf(status),
+    status = status.toEnumOrDefault(QuestionProposalStatus.UNKNOWN),
     decisionReason = decisionReason,
     submittedAt = submittedAt,
     createdAt = createdAt,
