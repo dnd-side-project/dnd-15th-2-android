@@ -42,7 +42,7 @@ fun NotificationFilterRow(
     ) {
         Row(
             modifier = Modifier
-                .heightIn(min = QelloTheme.spacing.spacing44)
+                .heightIn(min = QelloTheme.spacing.spacing48)
                 .toggleable(
                     value = isUnreadOnly,
                     interactionSource = null,
@@ -68,7 +68,7 @@ fun NotificationFilterRow(
 
         Box(
             modifier = Modifier
-                .heightIn(min = QelloTheme.spacing.spacing44)
+                .heightIn(min = QelloTheme.spacing.spacing48)
                 .clickable(
                     enabled = isDeleteEnabled,
                     interactionSource = null,
