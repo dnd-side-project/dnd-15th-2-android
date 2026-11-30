@@ -50,6 +50,9 @@
     <string name="welcome_description">켈로에서 많은 사람들과 질문을 나눠보세요.</string>
     <string name="welcome_start">시작하기</string>
 
+    <!-- 공용 컴포넌트 -->
+    <string name="back_button_description">뒤로 가기</string>
+
     <!-- Error 임시문구 -->
     <string name="error_network">네트워크 연결을 확인해 주세요</string>
     <string name="error_unauthorized">인증이 만료되었어요. 다시 시도해 주세요</string>
