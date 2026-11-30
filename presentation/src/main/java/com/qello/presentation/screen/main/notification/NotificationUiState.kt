@@ -4,6 +4,7 @@ data class NotificationPushUiState(
     val serverEnabled: Boolean = false,
     val permissionGranted: Boolean = false,
     val isLoaded: Boolean = false,
+    val isLoadFailed: Boolean = false,
     val isUpdating: Boolean = false,
 ) {
     val isOn: Boolean

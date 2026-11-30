@@ -29,6 +29,7 @@ class FakeNotificationRepository : NotificationRepository {
         fallback = NotificationTargetFallback.NONE,
     )
 
+    var getPreferenceError: AppError? = null
     var markReadError: AppError? = null
     var dismissAllError: AppError? = null
     var updatePushEnabledError: AppError? = null
@@ -39,6 +40,7 @@ class FakeNotificationRepository : NotificationRepository {
     val markReadCalls = mutableListOf<Long>()
     val updatePushEnabledCalls = mutableListOf<Boolean>()
     val checkTargetCalls = mutableListOf<Long>()
+    var getPreferenceCount = 0
     var markSeenCount = 0
     var dismissAllCount = 0
 
@@ -77,7 +79,11 @@ class FakeNotificationRepository : NotificationRepository {
         emit(targetDecision)
     }
 
-    override fun getPreference(): Flow<NotificationPreference> = flowOf(preference)
+    override fun getPreference(): Flow<NotificationPreference> = flow {
+        getPreferenceCount++
+        getPreferenceError?.let { throw it }
+        emit(preference)
+    }
 
     override fun updatePushEnabled(enabled: Boolean): Flow<NotificationPreference> = flow {
         updatePushEnabledCalls += enabled

@@ -65,6 +65,7 @@ class NotificationViewModel @Inject constructor(
 
     fun onPermissionRecheck() {
         updatePush { it.copy(permissionGranted = permissionChecker.isNotificationEnabled()) }
+        if (_uiState.value.push.isLoadFailed) loadPushState()
     }
 
     fun onPushToggle(checked: Boolean) {
@@ -207,7 +208,7 @@ class NotificationViewModel @Inject constructor(
             .asResult()
             .onEach { result ->
                 when (result) {
-                    AppResult.Loading -> Unit
+                    AppResult.Loading -> updatePush { it.copy(isLoadFailed = false) }
 
                     is AppResult.Success -> updatePush {
                         it.copy(
@@ -218,7 +219,9 @@ class NotificationViewModel @Inject constructor(
                     }
 
                     is AppResult.Error -> {
-                        updatePush { it.copy(permissionGranted = permissionChecker.isNotificationEnabled()) }
+                        updatePush {
+                            it.copy(permissionGranted = permissionChecker.isNotificationEnabled(), isLoadFailed = true)
+                        }
                         _sideEffect.send(NotificationSideEffect.ShowSnackbar(result.error.toMessageRes()))
                     }
                 }

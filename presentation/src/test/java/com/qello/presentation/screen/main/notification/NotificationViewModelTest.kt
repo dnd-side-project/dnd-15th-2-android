@@ -149,6 +149,29 @@ class NotificationViewModelTest {
     }
 
     @Test
+    fun `푸시 설정을 불러오지 못했으면 화면에 돌아올 때 다시 불러온다`() = runTest {
+        repository.getPreferenceError = serverError(500)
+        val viewModel = createViewModel()
+        assertFalse(viewModel.uiState.value.push.isLoaded)
+
+        repository.getPreferenceError = null
+        viewModel.onPermissionRecheck()
+
+        assertEquals(2, repository.getPreferenceCount)
+        assertTrue(viewModel.uiState.value.push.isLoaded)
+        assertFalse(viewModel.uiState.value.push.isLoadFailed)
+    }
+
+    @Test
+    fun `푸시 설정을 이미 불러왔으면 화면에 돌아와도 다시 요청하지 않는다`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.onPermissionRecheck()
+
+        assertEquals(1, repository.getPreferenceCount)
+    }
+
+    @Test
     fun `푸시 설정 변경이 실패하면 원래 값을 유지하고 스낵바를 띄운다`() = runTest {
         repository.preference = NotificationPreference(pushEnabled = true)
         repository.updatePushEnabledError = serverError(500)
