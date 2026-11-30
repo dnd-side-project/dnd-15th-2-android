@@ -1,6 +1,7 @@
 package com.qello.presentation.navigation.deeplink
 
 import android.content.Intent
+import android.net.Uri
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.deeplink.BackStackMatchResult
 import androidx.navigation3.runtime.deeplink.DeepLinkMatcher
@@ -23,6 +24,8 @@ object QelloDeepLinks {
             serializer = serializer<MainNavKey.Notification>(),
         ).withBackStack { match -> listOf(MainNavKey.Main, match.key) },
     )
+
+    fun resolve(uri: Uri): List<NavKey>? = resolve(Intent(Intent.ACTION_VIEW, uri))
 
     fun resolve(intent: Intent): List<NavKey>? {
         if (intent.data == null) return null
