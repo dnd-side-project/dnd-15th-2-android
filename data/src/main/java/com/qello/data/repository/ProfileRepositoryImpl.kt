@@ -2,6 +2,7 @@ package com.qello.data.repository
 
 import com.qello.data.local.datastore.UserPreferencesDataSource
 import com.qello.data.mapper.toDomain
+import com.qello.data.mapper.toInstantOrNull
 import com.qello.data.remote.datasource.ProfileDataSource
 import com.qello.data.remote.model.profile.UpdateNicknameRequest
 import com.qello.data.remote.model.profile.UpdateProfileImageRequest
@@ -45,7 +46,9 @@ class ProfileRepositoryImpl @Inject constructor(
     }
 
     private fun UserProfile.isImageExpired(): Boolean =
-        Instant.parse(profileImageExpiresAt).isBefore(Instant.now().plusSeconds(EXPIRY_MARGIN_SECONDS))
+        profileImageExpiresAt.toInstantOrNull()
+            ?.isBefore(Instant.now().plusSeconds(EXPIRY_MARGIN_SECONDS))
+            ?: true
 
     private companion object {
         // 만료 직전에 받은 주소로 이미지를 그리다 실패하지 않도록 여유를 둔다
