@@ -35,8 +35,7 @@ class PushRegistrationSynchronizer @Inject constructor(
             .map { it.userId != null }
             .distinctUntilChanged()
             .filter { isLoggedIn -> isLoggedIn }
-            .flatMapLatest { pushDeviceRepository.syncFid().asResult() }
-            .logFailure("FID 동기화")
+            .flatMapLatest { pushDeviceRepository.syncFid().asResult().logFailure("FID 동기화") }
             .launchIn(appScope)
     }
 
