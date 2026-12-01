@@ -4,7 +4,6 @@ sealed class AppError(
     message: String?,
     cause: Throwable? = null,
 ) : Exception(message, cause) {
-
     /**
      * 서버가 응답한 실패. 공통 에러 JSON을 그대로 담는다.
      */

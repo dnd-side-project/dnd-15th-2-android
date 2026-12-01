@@ -7,7 +7,9 @@ import kotlinx.coroutines.flow.onStart
 
 sealed interface AppResult<out T> {
     data object Loading : AppResult<Nothing>
+
     data class Success<out T>(val data: T) : AppResult<T>
+
     data class Error(val error: AppError) : AppResult<Nothing>
 }
 
