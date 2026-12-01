@@ -2,6 +2,7 @@ package com.qello.data.di
 
 import com.qello.data.repository.DirectionRepositoryImpl
 import com.qello.data.repository.InboxRepositoryImpl
+import com.qello.data.repository.LocationConsentRepositoryImpl
 import com.qello.data.repository.MediaRepositoryImpl
 import com.qello.data.repository.NotificationRepositoryImpl
 import com.qello.data.repository.ProfileRepositoryImpl
@@ -12,6 +13,7 @@ import com.qello.data.repository.SentPostRepositoryImpl
 import com.qello.data.repository.UserAccountRepositoryImpl
 import com.qello.domain.repository.DirectionRepository
 import com.qello.domain.repository.InboxRepository
+import com.qello.domain.repository.LocationConsentRepository
 import com.qello.domain.repository.MediaRepository
 import com.qello.domain.repository.NotificationRepository
 import com.qello.domain.repository.ProfileRepository
@@ -59,6 +61,12 @@ interface RepositoryModule {
     fun bindsInboxRepository(
         impl: InboxRepositoryImpl,
     ): InboxRepository
+
+    @Binds
+    @Singleton
+    fun bindsLocationConsentRepository(
+        impl: LocationConsentRepositoryImpl,
+    ): LocationConsentRepository
 
     @Binds
     @Singleton

@@ -62,6 +62,16 @@
     <string name="error_service_unavailable">일시적으로 이용할 수 없어요. 잠시 후 다시 시도해 주세요</string>
     <string name="error_server">서버에 문제가 생겼어요. 잠시 후 다시 시도해 주세요</string>
     <string name="error_request_failed">요청을 처리하지 못했어요</string>
+    <string name="error_location_consent_required">위치 정보 이용 동의가 필요해요</string>
+    <string name="error_location_terms_outdated">약관이 변경되었어요. 다시 확인해 주세요</string>
+    <string name="error_location_unavailable">지금은 위치 기능을 사용할 수 없어요</string>
+    <string name="error_location_account_restricted">이 계정은 위치 기능을 사용할 수 없어요</string>
+
+    <string name="location_consent_title">위치 정보 이용 동의</string>
+    <string name="location_consent_description">주변 사람에게 질문을 보내고 받으려면 위치 정보 이용에 동의해 주세요</string>
+    <string name="location_consent_version">약관 버전 %1$s</string>
+    <string name="location_consent_agree">동의하기</string>
+    <string name="location_consent_not_published">아직 약관이 준비되지 않았어요</string>
 
     <string name="nickname_error_duplicated">이미 사용 중인 닉네임이에요</string>
     <string name="nickname_error_inappropriate">사용할 수 없는 닉네임이에요</string>
@@ -104,6 +114,12 @@
     <string name="setting_menu_question_suggest">질문 제안 확인</string>
     <string name="setting_menu_report_history">신고 조회</string>
     <string name="setting_menu_app_info">앱 정보</string>
+    <string name="setting_menu_location_withdraw">위치 정보 이용 동의 철회</string>
+    <string name="setting_withdraw_dialog_title">위치 정보 이용 동의를 철회할까요?</string>
+    <string name="setting_withdraw_dialog_description">철회하면 위치 기반 질문을 보내거나 받을 수 없어요. 이미 보낸 질문글은 취소되지 않아요.</string>
+    <string name="setting_withdraw_dialog_confirm">철회하기</string>
+    <string name="setting_withdraw_dialog_dismiss">취소</string>
+    <string name="setting_withdraw_success">위치 정보 이용 동의를 철회했어요</string>
     <string name="profile_edit_title">프로필 편집</string>
     <string name="report_history_title">신고 목록</string>
     <string name="app_info_title">앱 정보</string>

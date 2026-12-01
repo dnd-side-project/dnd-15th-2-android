@@ -10,6 +10,9 @@ sealed interface MainNavKey : NavKey {
     data object Main : MainNavKey
 
     @Serializable
+    data object LocationConsent : MainNavKey
+
+    @Serializable
     data object QuestionCompose : MainNavKey
 
     @Serializable

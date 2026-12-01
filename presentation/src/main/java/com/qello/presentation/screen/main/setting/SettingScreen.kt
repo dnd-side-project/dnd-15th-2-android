@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -17,6 +19,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.qello.presentation.R
 import com.qello.presentation.designsystem.component.button.QelloBackButton
+import com.qello.presentation.designsystem.component.dialog.QelloDialog
 import com.qello.presentation.designsystem.component.spacer.QelloSpacer
 import com.qello.presentation.designsystem.component.text.QelloText
 import com.qello.presentation.designsystem.theme.QelloTheme
@@ -68,7 +71,11 @@ fun SettingScreen(
         }
 
         Column(
-            modifier = Modifier.padding(horizontal = QelloTheme.spacing.spacing20),
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = QelloTheme.spacing.spacing20)
+                .padding(bottom = QelloTheme.spacing.spacing24),
         ) {
             SettingCard {
                 SettingProfileRow(
@@ -102,6 +109,14 @@ fun SettingScreen(
                     label = stringResource(R.string.setting_menu_report_history),
                     onClick = onNavigateToReportHistory,
                 )
+
+                if (uiState.isLocationConsented) {
+                    SettingDivider()
+                    SettingMenuRow(
+                        label = stringResource(R.string.setting_menu_location_withdraw),
+                        onClick = viewModel::onWithdrawClick,
+                    )
+                }
             }
 
             QelloSpacer(QelloTheme.spacing.spacing24)
@@ -115,5 +130,16 @@ fun SettingScreen(
                 )
             }
         }
+    }
+
+    if (uiState.showWithdrawDialog) {
+        QelloDialog(
+            title = stringResource(R.string.setting_withdraw_dialog_title),
+            description = stringResource(R.string.setting_withdraw_dialog_description),
+            dismissText = stringResource(R.string.setting_withdraw_dialog_dismiss),
+            onDismissClick = viewModel::onWithdrawDismiss,
+            confirmText = stringResource(R.string.setting_withdraw_dialog_confirm),
+            onConfirmClick = viewModel::onWithdrawConfirm,
+        )
     }
 }
