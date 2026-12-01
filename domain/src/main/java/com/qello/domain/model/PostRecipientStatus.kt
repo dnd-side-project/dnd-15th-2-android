@@ -9,4 +9,5 @@ enum class PostRecipientStatus {
     SKIPPED,
     EXPIRED,
     BLOCKED,
+    UNKNOWN,
 }

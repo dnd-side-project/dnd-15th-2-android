@@ -6,7 +6,7 @@ class Navigator(val state: NavigationState) {
 
     /**
      * - 현재 top-level 키 → 그 스택의 첫 화면으로 돌아간다
-     * - 다른 top-level 키 → 그 스택으로 전환한다 (탭 이동)
+     * - 다른 top-level 키 → 그 스택의 첫 화면으로 전환한다 (탭 이동)
      * - 그 외 → 현재 스택 위에 쌓는다
      */
     fun navigate(key: NavKey) {
@@ -42,6 +42,13 @@ class Navigator(val state: NavigationState) {
         }
     }
 
+    /** 딥링크로 만든 백스택을 적용한다. 첫 키는 top-level key 여야 한다. */
+    fun applyBackStack(backStack: List<NavKey>) {
+        val root = backStack.firstOrNull() ?: return
+        resetTo(root)
+        backStack.drop(1).forEach(::navigate)
+    }
+
     /** 현재 스택을 [key] 하나로 바꾼다. 이전 화면으로 돌아가면 안 될 때 쓴다. (가입 완료 → Welcome) */
     fun replaceCurrentStack(key: NavKey) {
         state.currentSubStack.apply {
@@ -65,6 +72,9 @@ class Navigator(val state: NavigationState) {
     }
 
     private fun goToTopLevel(key: NavKey) {
+        state.subStacks[key]?.run {
+            if (size > 1) subList(1, size).clear()
+        }
         state.topLevelStack.apply {
             if (size > 1) subList(1, size).clear()
             if (key != first()) add(key)

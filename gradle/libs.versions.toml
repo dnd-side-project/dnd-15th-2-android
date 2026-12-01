@@ -6,10 +6,11 @@ coroutines = "1.11.0"
 coreKtx = "1.19.0"
 lifecycleRuntimeKtx = "2.11.0"
 activityCompose = "1.13.0"
-navigation3Core = "1.1.4"
+navigation3Core = "1.2.2"
 composeBom = "2026.06.01"
 material = "1.14.0"
 coil = "3.5.0"
+paging = "3.5.3"
 ksp = "2.3.6"
 hilt = "2.60.1"
 hiltNavigationCompose = "1.4.0"
@@ -18,6 +19,8 @@ datastorePreferences = "1.2.1"
 room = "2.8.4"
 secretsGradlePlugin = "2.0.1"
 playServicesLocation = "21.4.0"
+firebaseBom = "35.2.0"
+googleServices = "4.6.0"
 mapbox = "11.28.3"
 timber = "5.0.1"
 ktlint = "12.2.0"
@@ -76,6 +79,7 @@ ktor-client-content-negotiation = { group = "io.ktor", name = "ktor-client-conte
 ktor-serialization-kotlinx-json = { group = "io.ktor", name = "ktor-serialization-kotlinx-json", version.ref = "ktor" }
 ktor-client-logging = { group = "io.ktor", name = "ktor-client-logging", version.ref = "ktor" }
 ktor-client-auth = { group = "io.ktor", name = "ktor-client-auth", version.ref = "ktor" }
+ktor-client-mock = { group = "io.ktor", name = "ktor-client-mock", version.ref = "ktor" }
 
 androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastorePreferences" }
 androidx-datastore-preferences-core = { module = "androidx.datastore:datastore-preferences-core", version.ref = "datastorePreferences" }
@@ -86,8 +90,15 @@ androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = 
 
 play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServicesLocation" }
 
+firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
+firebase-messaging = { group = "com.google.firebase", name = "firebase-messaging" }
+
 mapbox-maps-android = { module = "com.mapbox.maps:android-ndk27", version.ref = "mapbox" }
 mapbox-maps-compose = { module = "com.mapbox.extension:maps-compose-ndk27", version.ref = "mapbox" }
+
+androidx-paging-common = { group = "androidx.paging", name = "paging-common", version.ref = "paging" }
+androidx-paging-compose = { group = "androidx.paging", name = "paging-compose", version.ref = "paging" }
+androidx-paging-testing = { group = "androidx.paging", name = "paging-testing", version.ref = "paging" }
 
 timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "timber" }
 
@@ -110,11 +121,13 @@ kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", versi
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 secrets-gradle-plugin = { id = "com.google.android.libraries.mapsplatform.secrets-gradle-plugin", version.ref = "secretsGradlePlugin" }
+google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }
 
 qello-android-application = { id = "qello.android.application" }
 qello-android-library = { id = "qello.android.library" }
 qello-android-compose = { id = "qello.android.compose" }
+qello-android-paging = { id = "qello.android.paging"}
 qello-android-coil = { id = "qello.android.coil" }
 qello-android-hilt = { id = "qello.android.hilt" }
 qello-android-network = { id = "qello.android.network" }

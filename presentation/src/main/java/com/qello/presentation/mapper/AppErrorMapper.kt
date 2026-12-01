@@ -16,6 +16,7 @@ fun AppError.toMessageRes(): Int =
         null ->
             when (this) {
                 is AppError.Network -> R.string.error_network
+                is AppError.InvalidResponse -> R.string.error_request_failed
                 is AppError.Server ->
                     when (status) {
                         401 -> R.string.error_unauthorized

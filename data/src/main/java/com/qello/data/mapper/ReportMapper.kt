@@ -11,8 +11,8 @@ import com.qello.domain.model.ReportSummary
 
 internal fun ReportSummaryResponse.toDomain(): ReportSummary = ReportSummary(
     reportId = reportId,
-    reason = ReportReason.valueOf(reasonCode),
-    status = ReportStatus.valueOf(status),
+    reason = reasonCode.toEnumOrDefault(ReportReason.OTHER),
+    status = status.toEnumOrDefault(ReportStatus.UNKNOWN),
     createdAt = createdAt,
 )
 
@@ -23,8 +23,8 @@ internal fun ReportPageResponse.toDomain(): ReportPage = ReportPage(
 
 internal fun ReportDetailResponse.toDomain(): ReportDetail = ReportDetail(
     reportId = reportId,
-    reason = ReportReason.valueOf(reasonCode),
-    status = ReportStatus.valueOf(status),
+    reason = reasonCode.toEnumOrDefault(ReportReason.OTHER),
+    status = status.toEnumOrDefault(ReportStatus.UNKNOWN),
     createdAt = createdAt,
     resolvedAt = resolvedAt,
 )

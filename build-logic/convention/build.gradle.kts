@@ -46,6 +46,10 @@ gradlePlugin {
             id = "qello.android.coil"
             implementationClass = "AndroidCoilConventionPlugin"
         }
+        register("paging") {
+            id = "qello.android.paging"
+            implementationClass = "AndroidPagingConventionPlugin"
+        }
         register("androidHilt") {
             id = "qello.android.hilt"
             implementationClass = "AndroidHiltConventionPlugin"

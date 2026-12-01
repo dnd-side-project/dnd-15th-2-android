@@ -7,4 +7,5 @@ enum class QuestionProposalStatus {
     APPROVED,
     REJECTED,
     ARCHIVED,
+    UNKNOWN,
 }

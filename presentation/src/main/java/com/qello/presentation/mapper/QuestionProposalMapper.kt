@@ -9,6 +9,7 @@ internal fun QuestionProposalStatus.toUi(): ProposalStatusUi = when (this) {
     QuestionProposalStatus.DRAFT,
     QuestionProposalStatus.SUBMITTED,
     QuestionProposalStatus.UNDER_REVIEW,
+    QuestionProposalStatus.UNKNOWN,
     -> ProposalStatusUi.REVIEWING
 
     QuestionProposalStatus.APPROVED -> ProposalStatusUi.APPROVED

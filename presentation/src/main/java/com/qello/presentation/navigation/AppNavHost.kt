@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.NavKey
@@ -28,6 +29,8 @@ private val TOP_LEVEL_KEYS: Set<NavKey> = setOf(
 
 @Composable
 fun AppNavHost(
+    pendingDeepLink: List<NavKey>?,
+    onDeepLinkHandled: () -> Unit,
     modifier: Modifier = Modifier,
     showSnackbar: suspend (message: String) -> Unit,
 ) {
@@ -36,6 +39,19 @@ fun AppNavHost(
         topLevelKeys = TOP_LEVEL_KEYS,
     )
     val navigator = remember(navigationState) { Navigator(navigationState) }
+
+    // 딥링크는 스플래시가 로그인 여부를 정한 뒤에 적용한다.
+    LaunchedEffect(pendingDeepLink, navigationState.currentTopLevelKey) {
+        val backStack = pendingDeepLink ?: return@LaunchedEffect
+        when (navigationState.currentTopLevelKey) {
+            AppNavKey.Splash -> Unit
+            LoginNavKey.Login -> onDeepLinkHandled()
+            else -> {
+                navigator.applyBackStack(backStack)
+                onDeepLinkHandled()
+            }
+        }
+    }
 
     val entryProvider = entryProvider {
         entry<AppNavKey.Splash> {
