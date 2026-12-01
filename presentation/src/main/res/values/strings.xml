@@ -50,6 +50,9 @@
     <string name="welcome_description">켈로에서 많은 사람들과 질문을 나눠보세요.</string>
     <string name="welcome_start">시작하기</string>
 
+    <!-- 공용 컴포넌트 -->
+    <string name="back_button_description">뒤로 가기</string>
+
     <!-- Error 임시문구 -->
     <string name="error_network">네트워크 연결을 확인해 주세요</string>
     <string name="error_unauthorized">인증이 만료되었어요. 다시 시도해 주세요</string>
@@ -157,4 +160,72 @@
     <string name="report_reason_impersonation">사칭</string>
     <string name="report_reason_illegal_or_dangerous">불법 거래 및 위험 행동</string>
     <string name="report_reason_other">기타</string>
+
+    <!-- 알림함 -->
+    <string name="notification_item_unread_state">안 읽은 알림</string>
+    <string name="notification_title">알림</string>
+    <string name="notification_push_switch_description">푸시 알림</string>
+    <string name="notification_push_off_title">푸시 알림이 꺼져 있어요</string>
+    <string name="notification_push_off_description">새 질문이 와도 휴대폰으로 알려드리지 않아요. 알림함에는 계속 쌓여요.</string>
+    <string name="notification_filter_unread_only">안읽은 알림만 보기</string>
+    <string name="notification_delete_all">전체 삭제</string>
+    <string name="notification_empty_unread_title">안읽은 알림이 없어요</string>
+    <string name="notification_empty_unread_description">모든 알림을 확인했어요.</string>
+    <string name="notification_empty_all_title">아직 도착한 알림이 없어요</string>
+    <string name="notification_empty_all_description">새로운 소식이 오면 바로 알려드릴게요.</string>
+    <string name="notification_delete_dialog_title">알림을 모두 삭제할까요?</string>
+    <string name="notification_delete_dialog_description">받은 알림이 전부 사라지고 다시 볼 수 없어요.</string>
+    <string name="notification_delete_dialog_cancel">취소</string>
+    <string name="notification_delete_dialog_confirm">삭제</string>
+    <string name="notification_permission_sheet_title">알림 권한이 꺼져 있어요</string>
+    <string name="notification_permission_sheet_description">새 질문과 답변 소식을 받으려면\n휴대폰 설정에서 Qello 알림을 허용해주세요.</string>
+    <string name="notification_permission_sheet_settings">설정으로 이동</string>
+    <string name="notification_permission_sheet_later">다음에 할게요</string>
+    <string name="notification_retry">다시 시도</string>
+    <string name="notification_title_direction_post_received">새 질문이 도착했어요</string>
+    <string name="notification_description_direction_post_received">어딘가에서 보낸 질문이 도착했어요.</string>
+    <string name="notification_title_answer_received">새 답변이 도착했어요</string>
+    <string name="notification_description_answer_received">내가 보낸 질문에 답변이 달렸어요.</string>
+    <string name="notification_title_answer_reacted">내 답변에 공감을 받았어요</string>
+    <string name="notification_description_answer_reacted">누군가 내 답변에 반응했어요.</string>
+    <string name="notification_title_report_resolved">신고 처리가 끝났어요</string>
+    <string name="notification_description_report_resolved">신고 내역에서 결과를 확인해보세요.</string>
+    <string name="notification_title_question_proposal_reviewed">제안한 질문이 검토됐어요</string>
+    <string name="notification_description_question_proposal_reviewed">질문 제안 목록에서 결과를 확인해보세요.</string>
+    <string name="notification_title_question_recommended">추천 질문이 도착했어요</string>
+    <string name="notification_description_question_recommended">지금 보내기 좋은 질문을 골라봤어요.</string>
+    <string name="notification_title_unknown">새 알림이 도착했어요</string>
+    <string name="notification_description_unknown">최신 버전에서 내용을 확인할 수 있어요.</string>
+    <string name="notification_unavailable_gone">삭제된 글이에요.</string>
+    <string name="notification_unavailable_blocked">차단된 사용자의 글이라 볼 수 없어요.</string>
+    <string name="notification_unavailable_hidden">신고로 가려진 글이에요.</string>
+    <string name="notification_unavailable_expired">답변 시간이 지난 질문이에요.</string>
+    <string name="notification_unavailable_default">지금은 볼 수 없는 글이에요.</string>
+
+    <!-- 푸시 알림 -->
+    <string name="push_channel_name">Qello 알림</string>
+    <string name="push_channel_description">새 질문과 답변 소식을 알려드려요.</string>
+    <string name="push_direction_post_received_title">새 질문이 도착했어요</string>
+    <string name="push_direction_post_received_body">어딘가에서 보낸 질문이 도착했어요.</string>
+    <string name="push_direction_post_received_body_grouped">새 질문 %1$d개가 도착했어요.</string>
+    <string name="push_direction_post_received_body_remaining">어딘가에서 보낸 질문이 도착했어요. 답변 시간이 끝나기 전에 확인해보세요.</string>
+    <string name="push_direction_post_received_body_grouped_remaining">새 질문 %1$d개가 도착했어요. 답변 시간이 끝나기 전에 확인해보세요.</string>
+    <string name="push_answer_received_title">새 답변이 도착했어요</string>
+    <string name="push_answer_received_body">내 질문에 답변이 달렸어요.</string>
+    <string name="push_answer_received_body_grouped">새 답변 %1$d개가 도착했어요.</string>
+    <string name="push_answer_reacted_title">내 답변에 공감을 받았어요</string>
+    <string name="push_answer_reacted_body">누군가 내 답변에 반응했어요.</string>
+    <string name="push_answer_reacted_body_grouped">내 답변에 공감 %1$d개를 받았어요.</string>
+    <string name="push_report_resolved_title">신고 처리가 끝났어요</string>
+    <string name="push_report_resolved_body">접수한 신고의 결과를 확인해보세요.</string>
+    <string name="push_report_resolved_body_grouped">신고 %1$d건의 처리가 끝났어요.</string>
+    <string name="push_question_proposal_reviewed_title">제안한 질문이 검토됐어요</string>
+    <string name="push_question_proposal_reviewed_body">내가 제안한 질문의 결과를 확인해보세요.</string>
+    <string name="push_question_proposal_reviewed_body_grouped">제안한 질문 %1$d개가 검토됐어요.</string>
+    <string name="push_question_recommended_title">추천 질문이 도착했어요</string>
+    <string name="push_question_recommended_body">지금 보내기 좋은 질문을 골라봤어요.</string>
+    <string name="push_question_recommended_body_grouped">추천 질문 %1$d개가 도착했어요.</string>
+    <string name="push_unknown_title">Qello</string>
+    <string name="push_unknown_body">새 알림이 도착했어요.</string>
+    <string name="push_unknown_body_grouped">새 알림 %1$d개가 도착했어요.</string>
 </resources>

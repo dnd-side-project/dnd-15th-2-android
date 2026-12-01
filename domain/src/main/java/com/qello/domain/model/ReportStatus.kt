@@ -10,4 +10,5 @@ enum class ReportStatus {
     ACTIONED,
     NO_VIOLATION,
     MORE_INFO_REQUIRED,
+    UNKNOWN,
 }

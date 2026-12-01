@@ -62,6 +62,24 @@ class UserPreferencesDataSource @Inject constructor(
         dataStore.edit { preferences -> preferences[Keys.ACCESS_TOKEN] = accessToken }
     }
 
+    suspend fun getFid(): String? = dataStore.data.first()[Keys.FID]
+
+    /** Firebase가 준 최신 FID. 계정이 아니라 기기의 값이라 [clearAccount]에서 지우지 않는다. */
+    suspend fun saveFid(fid: String) {
+        dataStore.edit { preferences -> preferences[Keys.FID] = fid }
+    }
+
+    suspend fun getRegisteredFid(): String? = dataStore.data.first()[Keys.REGISTERED_FID]
+
+    /** 서버에 푸시 기기로 등록을 마친 FID. */
+    suspend fun saveRegisteredFid(fid: String) {
+        dataStore.edit { preferences -> preferences[Keys.REGISTERED_FID] = fid }
+    }
+
+    suspend fun clearRegisteredFid() {
+        dataStore.edit { preferences -> preferences.remove(Keys.REGISTERED_FID) }
+    }
+
     suspend fun clearAccount() {
         dataStore.edit { preferences ->
             preferences.remove(Keys.INSTALLATION_ID)
@@ -69,6 +87,7 @@ class UserPreferencesDataSource @Inject constructor(
             preferences.remove(Keys.NICKNAME)
             preferences.remove(Keys.DEVICE_SECRET)
             preferences.remove(Keys.ACCESS_TOKEN)
+            preferences.remove(Keys.REGISTERED_FID)
         }
     }
 
@@ -81,5 +100,7 @@ class UserPreferencesDataSource @Inject constructor(
         val NICKNAME = stringPreferencesKey("nickname")
         val DEVICE_SECRET = stringPreferencesKey("deviceSecret")
         val ACCESS_TOKEN = stringPreferencesKey("accessToken")
+        val FID = stringPreferencesKey("fid")
+        val REGISTERED_FID = stringPreferencesKey("registeredFid")
     }
 }

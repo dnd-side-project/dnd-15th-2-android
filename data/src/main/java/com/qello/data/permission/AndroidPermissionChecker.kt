@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.qello.domain.permission.PermissionChecker
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -25,6 +26,10 @@ class AndroidPermissionChecker @Inject constructor(
             true
         }
     }
+
+    // API 33+에서는 권한을 거부하면 앱 알림 자체가 꺼진 상태가 되므로 이 값 하나로 판단할 수 있다.
+    override fun isNotificationEnabled(): Boolean =
+        NotificationManagerCompat.from(context).areNotificationsEnabled()
 
     private fun isGranted(permission: String): Boolean =
         ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED

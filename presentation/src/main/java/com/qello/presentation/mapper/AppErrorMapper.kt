@@ -7,6 +7,7 @@ import com.qello.presentation.R
 @StringRes
 fun AppError.toMessageRes(): Int = when (this) {
     is AppError.Network -> R.string.error_network
+    is AppError.InvalidResponse -> R.string.error_request_failed
     is AppError.Server -> when (status) {
         401 -> R.string.error_unauthorized
         403 -> R.string.error_forbidden

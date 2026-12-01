@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.qello.android.hilt)
     alias(libs.plugins.qello.android.coil)
     alias(libs.plugins.secrets.gradle.plugin)
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -23,4 +24,6 @@ dependencies {
     implementation(project(":presentation"))
 
     implementation(libs.bundles.mapbox)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
 }

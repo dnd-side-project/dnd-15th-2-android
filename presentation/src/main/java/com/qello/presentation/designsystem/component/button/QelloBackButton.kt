@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import com.qello.presentation.R
 import com.qello.presentation.designsystem.theme.QelloColorPalette
@@ -43,7 +44,7 @@ fun QelloBackButton(
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_back),
-            contentDescription = null,
+            contentDescription = stringResource(R.string.back_button_description),
             tint = QelloColorPalette.Neutral90,
         )
     }

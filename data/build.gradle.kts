@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.qello.android.network)
     alias(libs.plugins.qello.android.dataStore)
     alias(libs.plugins.qello.android.room)
+    alias(libs.plugins.qello.android.paging)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.secrets.gradle.plugin)
 }
@@ -25,4 +26,6 @@ dependencies {
 
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.kotlinx.serialization.json)
+
+    testImplementation(libs.ktor.client.mock)
 }

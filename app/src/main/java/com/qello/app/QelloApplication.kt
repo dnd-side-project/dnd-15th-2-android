@@ -8,11 +8,20 @@ import coil3.disk.DiskCache
 import coil3.disk.directory
 import coil3.memory.MemoryCache
 import com.mapbox.common.MapboxOptions
+import com.qello.app.push.PushRegistrationSynchronizer
+import com.qello.presentation.push.QelloPushNotifier
 import dagger.hilt.android.HiltAndroidApp
 import timber.log.Timber
+import javax.inject.Inject
 
 @HiltAndroidApp
 class QelloApplication : Application(), SingletonImageLoader.Factory {
+    @Inject
+    lateinit var pushRegistrationSynchronizer: PushRegistrationSynchronizer
+
+    @Inject
+    lateinit var pushNotifier: QelloPushNotifier
+
     override fun onCreate() {
         super.onCreate()
 
@@ -21,6 +30,9 @@ class QelloApplication : Application(), SingletonImageLoader.Factory {
         }
 
         MapboxOptions.accessToken = BuildConfig.MAPBOX_ACCESS_TOKEN
+
+        pushNotifier.createChannel()
+        pushRegistrationSynchronizer.start()
     }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader =

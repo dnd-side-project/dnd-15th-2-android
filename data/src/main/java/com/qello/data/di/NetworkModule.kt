@@ -12,6 +12,7 @@ import dagger.hilt.components.SingletonComponent
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.HttpCallValidatorConfig
 import io.ktor.client.plugins.HttpResponseValidator
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.auth.Auth
@@ -22,11 +23,16 @@ import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
+import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
 import io.ktor.http.encodedPath
 import io.ktor.http.isSuccess
+import io.ktor.serialization.ContentConvertException
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import timber.log.Timber
 import java.io.IOException
@@ -103,29 +109,8 @@ object NetworkModule {
         }
 
         HttpResponseValidator {
-            validateResponse { response ->
-                if (response.status.isSuccess()) return@validateResponse
-
-                // 게이트웨이 HTML 등 JSON이 아닌 에러 바디는 필드를 비운 채 status만 전달한다
-                val body = try {
-                    response.body<ErrorResponse>()
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    null
-                }
-                throw AppError.Server(
-                    status = response.status.value,
-                    code = body?.errorDetail?.code,
-                    field = body?.errorDetail?.field,
-                    reason = body?.errorDetail?.reason,
-                    message = body?.message,
-                )
-            }
-
-            handleResponseExceptionWithRequest { cause, _ ->
-                if (cause is IOException) throw AppError.Network(cause)
-            }
+            validateApiResponse()
+            mapResponseExceptions()
         }
     }
 
@@ -163,9 +148,55 @@ object NetworkModule {
                 }
             }
 
-            handleResponseExceptionWithRequest { cause, _ ->
-                if (cause is IOException) throw AppError.Network(cause)
+            mapResponseExceptions()
+        }
+    }
+}
+
+/**
+ * 우리 API 서버의 응답을 확인한다.
+ * - 실패 응답은 공통 에러 JSON을 담은 [AppError.Server]로 바꾼다.
+ * - 성공 응답인데 본문이 JSON이 아니면 [AppError.InvalidResponse]로 바꾼다. (공용 와이파이 로그인 페이지 등)
+ *   이 경우 Ktor는 body()에서 응답 처리 과정 밖의 예외를 던져 [mapResponseExceptions]로 잡히지 않는다.
+ */
+internal fun HttpCallValidatorConfig.validateApiResponse() {
+    validateResponse { response ->
+        if (response.status.isSuccess()) {
+            val contentType = response.contentType()
+            val isNonJsonBody = response.status != HttpStatusCode.NoContent &&
+                contentType != null &&
+                !contentType.match(ContentType.Application.Json)
+            if (isNonJsonBody) {
+                throw AppError.InvalidResponse(IllegalStateException("JSON이 아닌 성공 응답: $contentType"))
             }
+            return@validateResponse
+        }
+
+        val body = try {
+            response.body<ErrorResponse>()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
+        throw AppError.Server(
+            status = response.status.value,
+            code = body?.errorDetail?.code,
+            field = body?.errorDetail?.field,
+            reason = body?.errorDetail?.reason,
+            message = body?.message,
+        )
+    }
+}
+
+internal fun HttpCallValidatorConfig.mapResponseExceptions() {
+    handleResponseExceptionWithRequest { cause, _ ->
+        when (cause) {
+            is IOException -> throw AppError.Network(cause)
+
+            is ContentConvertException,
+            is SerializationException,
+            -> throw AppError.InvalidResponse(cause)
         }
     }
 }
