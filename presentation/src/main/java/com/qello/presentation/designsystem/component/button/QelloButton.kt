@@ -6,7 +6,9 @@ import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,6 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.qello.presentation.designsystem.component.text.QelloText
@@ -36,17 +39,21 @@ private fun QelloButtonBase(
     modifier: Modifier,
     colors: QelloStateThemeColors,
     contentPadding: PaddingValues,
+    enabled: Boolean,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val isHovered by interactionSource.collectIsHoveredAsState()
+    val disabledColors = QelloTheme.buttonColors.disabledButtonColors
 
     val containerColor = when {
+        !enabled -> disabledColors.container
         isPressed -> colors.container.press
         isHovered -> colors.container.hover
         else -> colors.container.default
     }
     val labelColor = when {
+        !enabled -> disabledColors.label
         isPressed -> colors.label.press
         isHovered -> colors.label.hover
         else -> colors.label.default
@@ -56,10 +63,11 @@ private fun QelloButtonBase(
         modifier = modifier
             .clip(RoundedCornerShape(QelloTheme.radius.radius16))
             .background(containerColor)
-            .hoverable(interactionSource = interactionSource)
+            .hoverable(interactionSource = interactionSource, enabled = enabled)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
+                enabled = enabled,
                 role = Role.Button,
                 onClick = onClick,
             )
@@ -74,6 +82,7 @@ private fun QelloButtonBase(
 fun QelloLargeButton(
     text: String,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     colors: QelloStateThemeColors = QelloTheme.buttonColors.lightButtonColors,
     onClick: () -> Unit,
 ) {
@@ -85,6 +94,7 @@ fun QelloLargeButton(
             .height(56.dp),
         colors = colors,
         contentPadding = PaddingValues(vertical = QelloTheme.spacing.spacing16),
+        enabled = enabled,
     )
 }
 
@@ -92,6 +102,7 @@ fun QelloLargeButton(
 fun QelloSmallButton(
     text: String,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     colors: QelloStateThemeColors = QelloTheme.buttonColors.lightButtonColors,
     onClick: () -> Unit,
 ) {
@@ -106,6 +117,7 @@ fun QelloSmallButton(
         contentPadding = PaddingValues(
             vertical = QelloTheme.spacing.spacing16,
         ),
+        enabled = enabled,
     )
 }
 
