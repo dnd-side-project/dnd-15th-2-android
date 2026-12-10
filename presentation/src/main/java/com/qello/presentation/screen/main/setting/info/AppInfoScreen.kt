@@ -61,9 +61,9 @@ private enum class AppInfoTerms(
     @StringRes val title: Int,
     @StringRes val content: Int,
 ) {
-    SERVICE(R.string.app_info_terms_service, R.string.app_info_terms_placeholder),
-    PRIVACY(R.string.app_info_terms_privacy, R.string.app_info_terms_placeholder),
-    LOCATION(R.string.app_info_terms_location, R.string.app_info_terms_placeholder),
+    SERVICE(R.string.terms_title_service, R.string.app_info_terms_placeholder),
+    PRIVACY(R.string.terms_title_privacy, R.string.app_info_terms_placeholder),
+    LOCATION(R.string.terms_title_location, R.string.app_info_terms_placeholder),
 }
 
 @Composable

@@ -121,9 +121,9 @@
     <!-- App Info -->
     <string name="app_info_version">버전 %1$s</string>
     <string name="app_info_section_terms">약관 및 정책</string>
-    <string name="app_info_terms_service">서비스 이용약관</string>
-    <string name="app_info_terms_privacy">개인정보 처리방침</string>
-    <string name="app_info_terms_location">위치기반서비스 이용약관</string>
+    <string name="terms_title_service">서비스 이용약관</string>
+    <string name="terms_title_privacy">개인정보 처리방침</string>
+    <string name="terms_title_location">위치기반서비스 이용약관</string>
     <string name="app_info_terms_placeholder">약관을 준비하고 있어요.</string>
     <string name="app_info_section_map">지도 정보</string>
     <string name="app_info_map_mapbox">© Mapbox</string>
