@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AboutLibraries 플러그인이 생성하는 라이선스 목록 JSON을 리소스 축소에서 제외한다. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/aboutlibraries" />

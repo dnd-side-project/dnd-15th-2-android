@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.qello.android.coil)
     alias(libs.plugins.secrets.gradle.plugin)
     alias(libs.plugins.google.services)
+    alias(libs.plugins.aboutlibraries.android)
 }
 
 android {
@@ -16,6 +17,10 @@ android {
 
 secrets {
     propertiesFileName = "local.properties"
+}
+
+aboutLibraries {
+    offlineMode = true
 }
 
 dependencies {
