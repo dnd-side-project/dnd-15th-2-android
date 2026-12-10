@@ -2,18 +2,11 @@ package com.qello.presentation.screen.main.setting.info
 
 import android.content.pm.PackageManager
 import android.os.Build
-import androidx.annotation.StringRes
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,22 +15,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import com.qello.presentation.R
 import com.qello.presentation.designsystem.component.button.QelloBackButton
@@ -52,28 +37,23 @@ import com.qello.presentation.screen.main.setting.component.SettingSectionTitle
 
 private const val MAPBOX_URL = "https://www.mapbox.com/about/maps/"
 private const val OPENSTREETMAP_URL = "https://www.openstreetmap.org/copyright"
-private const val MAPBOX_PRIVACY_POLICY_URL = "https://www.mapbox.com/legal/privacy#product-privacy-policy"
-
-private const val CHEVRON_COLLAPSED_DEGREES = 0f
-private const val CHEVRON_EXPANDED_DEGREES = 90f
-
-private enum class AppInfoTerms(
-    @StringRes val title: Int,
-    @StringRes val content: Int,
-) {
-    SERVICE(R.string.terms_title_service, R.string.app_info_terms_placeholder),
-    PRIVACY(R.string.terms_title_privacy, R.string.app_info_terms_placeholder),
-    LOCATION(R.string.terms_title_location, R.string.app_info_terms_placeholder),
-}
 
 @Composable
 fun AppInfoScreen(
     onBack: () -> Unit,
 ) {
-    val uriHandler = LocalUriHandler.current
-    val versionName = rememberAppVersionName()
+    AppInfoContent(
+        versionName = rememberAppVersionName(),
+        onBack = onBack,
+    )
+}
 
-    var expandedTerms by rememberSaveable { mutableStateOf<AppInfoTerms?>(null) }
+@Composable
+private fun AppInfoContent(
+    versionName: String,
+    onBack: () -> Unit,
+) {
+    val uriHandler = LocalUriHandler.current
 
     Box(
         modifier = Modifier
@@ -138,23 +118,6 @@ fun AppInfoScreen(
 
             QelloSpacer(QelloTheme.spacing.spacing40)
 
-            SettingSectionTitle(text = stringResource(R.string.app_info_section_terms))
-
-            SettingCard {
-                AppInfoTerms.entries.forEachIndexed { index, terms ->
-                    if (index > 0) SettingDivider()
-
-                    TermsAccordionItem(
-                        title = stringResource(terms.title),
-                        content = stringResource(terms.content),
-                        isExpanded = expandedTerms == terms,
-                        onToggle = { expandedTerms = if (expandedTerms == terms) null else terms },
-                    )
-                }
-            }
-
-            QelloSpacer(QelloTheme.spacing.spacing24)
-
             SettingSectionTitle(text = stringResource(R.string.app_info_section_map))
 
             SettingCard {
@@ -168,13 +131,6 @@ fun AppInfoScreen(
                 SettingMenuRow(
                     label = stringResource(R.string.app_info_map_openstreetmap),
                     onClick = { uriHandler.openUri(OPENSTREETMAP_URL) },
-                )
-
-                SettingDivider()
-
-                SettingMenuRow(
-                    label = stringResource(R.string.app_info_map_privacy_policy),
-                    onClick = { uriHandler.openUri(MAPBOX_PRIVACY_POLICY_URL) },
                 )
             }
 
@@ -197,69 +153,6 @@ fun AppInfoScreen(
                 .align(Alignment.TopStart)
                 .padding(start = QelloTheme.spacing.spacing18, top = QelloTheme.spacing.spacing36),
         )
-    }
-}
-
-@Composable
-private fun TermsAccordionItem(
-    title: String,
-    content: String,
-    isExpanded: Boolean,
-    onToggle: () -> Unit,
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val chevronRotation by animateFloatAsState(
-        targetValue = if (isExpanded) CHEVRON_EXPANDED_DEGREES else CHEVRON_COLLAPSED_DEGREES,
-        label = "termsChevronRotation",
-    )
-
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(if (isPressed) QelloColorPalette.Navy30 else Color.Transparent)
-                .clickable(
-                    interactionSource = interactionSource,
-                    indication = null,
-                    role = Role.Button,
-                    onClick = onToggle,
-                )
-                .padding(
-                    horizontal = QelloTheme.spacing.spacing16,
-                    vertical = QelloTheme.spacing.spacing16,
-                ),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            QelloText(
-                text = title,
-                style = QelloTheme.typography.body2,
-                color = QelloTheme.colors.label.normal1,
-                modifier = Modifier.weight(1f),
-            )
-
-            Icon(
-                painter = painterResource(R.drawable.ic_right),
-                contentDescription = null,
-                tint = QelloTheme.colors.label.assistive,
-                modifier = Modifier.rotate(chevronRotation),
-            )
-        }
-
-        AnimatedVisibility(visible = isExpanded) {
-            QelloText(
-                text = content,
-                style = QelloTheme.typography.caption2,
-                color = QelloTheme.colors.label.alternative,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        start = QelloTheme.spacing.spacing16,
-                        end = QelloTheme.spacing.spacing16,
-                        bottom = QelloTheme.spacing.spacing16,
-                    ),
-            )
-        }
     }
 }
 

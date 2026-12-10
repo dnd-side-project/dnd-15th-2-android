@@ -2,6 +2,7 @@ package com.qello.presentation.navigation.main
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.qello.presentation.navigation.AppNavKey
 import com.qello.presentation.navigation.Navigator
 import com.qello.presentation.screen.main.MainScreen
 import com.qello.presentation.screen.main.notification.NotificationDestination
@@ -23,6 +24,7 @@ import com.qello.presentation.screen.main.setting.SettingScreen
 import com.qello.presentation.screen.main.setting.info.AppInfoScreen
 import com.qello.presentation.screen.main.setting.profile.ProfileEditScreen
 import com.qello.presentation.screen.main.setting.report.ReportHistoryRoute
+import com.qello.presentation.screen.main.setting.terms.TermsPolicyScreen
 
 fun EntryProviderScope<NavKey>.mainEntries(
     navigator: Navigator,
@@ -183,6 +185,7 @@ fun EntryProviderScope<NavKey>.mainEntries(
             onNavigateToNotification = { navigator.navigate(MainNavKey.Notification) },
             onNavigateToQuestionSuggestList = { navigator.navigate(MainNavKey.QuestionSuggestList) },
             onNavigateToReportHistory = { navigator.navigate(MainNavKey.ReportHistory) },
+            onNavigateToTermsPolicy = { navigator.navigate(MainNavKey.TermsPolicy) },
             onNavigateToAppInfo = { navigator.navigate(MainNavKey.AppInfo) },
             showSnackbar = showSnackbar,
         )
@@ -199,6 +202,13 @@ fun EntryProviderScope<NavKey>.mainEntries(
         ReportHistoryRoute(
             onBack = { navigator.goBack() },
             showSnackbar = showSnackbar,
+        )
+    }
+
+    entry<MainNavKey.TermsPolicy> {
+        TermsPolicyScreen(
+            onBack = { navigator.goBack() },
+            onTermsClick = { type -> navigator.navigate(AppNavKey.TermsDetail(type)) },
         )
     }
 

@@ -61,5 +61,8 @@ sealed interface MainNavKey : NavKey {
     data object ReportHistory : MainNavKey
 
     @Serializable
+    data object TermsPolicy : MainNavKey
+
+    @Serializable
     data object AppInfo : MainNavKey
 }

@@ -33,6 +33,7 @@ fun SettingScreen(
     onNavigateToNotification: () -> Unit,
     onNavigateToQuestionSuggestList: () -> Unit,
     onNavigateToReportHistory: () -> Unit,
+    onNavigateToTermsPolicy: () -> Unit,
     onNavigateToAppInfo: () -> Unit,
     showSnackbar: suspend (message: String) -> Unit,
     viewModel: SettingViewModel = hiltViewModel(),
@@ -48,6 +49,29 @@ fun SettingScreen(
         }
     }
 
+    SettingContent(
+        uiState = uiState,
+        onBack = onBack,
+        onNavigateToProfileEdit = onNavigateToProfileEdit,
+        onNavigateToNotification = onNavigateToNotification,
+        onNavigateToQuestionSuggestList = onNavigateToQuestionSuggestList,
+        onNavigateToReportHistory = onNavigateToReportHistory,
+        onNavigateToTermsPolicy = onNavigateToTermsPolicy,
+        onNavigateToAppInfo = onNavigateToAppInfo,
+    )
+}
+
+@Composable
+private fun SettingContent(
+    uiState: SettingUiState,
+    onBack: () -> Unit,
+    onNavigateToProfileEdit: () -> Unit,
+    onNavigateToNotification: () -> Unit,
+    onNavigateToQuestionSuggestList: () -> Unit,
+    onNavigateToReportHistory: () -> Unit,
+    onNavigateToTermsPolicy: () -> Unit,
+    onNavigateToAppInfo: () -> Unit,
+) {
     Column(
         modifier = Modifier.fillMaxSize().background(QelloTheme.gradient.backgroundStrong),
     ) {
@@ -109,6 +133,13 @@ fun SettingScreen(
             SettingSectionTitle(text = stringResource(R.string.setting_section_info))
 
             SettingCard {
+                SettingMenuRow(
+                    label = stringResource(R.string.setting_menu_terms_policy),
+                    onClick = onNavigateToTermsPolicy,
+                )
+
+                SettingDivider()
+
                 SettingMenuRow(
                     label = stringResource(R.string.setting_menu_app_info),
                     onClick = onNavigateToAppInfo,
