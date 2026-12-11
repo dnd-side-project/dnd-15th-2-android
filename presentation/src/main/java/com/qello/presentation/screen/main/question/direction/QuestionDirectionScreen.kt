@@ -102,7 +102,7 @@ fun QuestionDirectionScreen(
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
                     .padding(horizontal = QelloTheme.spacing.spacing20)
-                    .padding(bottom = QelloTheme.spacing.spacing24),
+                    .padding(bottom = QelloTheme.spacing.spacing32),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 QelloText(
