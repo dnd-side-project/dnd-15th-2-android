@@ -1,8 +1,10 @@
 package com.qello.data.repository
 
 import com.qello.data.local.datastore.UserPreferencesDataSource
+import com.qello.data.mapper.toRequest
 import com.qello.data.remote.datasource.AuthDataSource
 import com.qello.data.remote.model.auth.RegisterDeviceRequest
+import com.qello.domain.model.TermsAgreement
 import com.qello.domain.model.UserAccount
 import com.qello.domain.repository.UserAccountRepository
 import kotlinx.coroutines.NonCancellable
@@ -17,7 +19,7 @@ class UserAccountRepositoryImpl @Inject constructor(
 
     override val userAccount: Flow<UserAccount> = userPreferencesDataSource.userAccount
 
-    override suspend fun createAccount(nickname: String) {
+    override suspend fun createAccount(nickname: String, agreements: List<TermsAgreement>) {
         val installationId = userPreferencesDataSource.getOrCreateInstallationId()
         val response = authDataSource.registerDevice(
             RegisterDeviceRequest(
@@ -28,6 +30,7 @@ class UserAccountRepositoryImpl @Inject constructor(
                 countryCode = "KR",
                 coarseRegionCode = "KR-11",
                 locale = "ko_KR",
+                agreements = agreements.map { it.toRequest() },
             ),
         )
 

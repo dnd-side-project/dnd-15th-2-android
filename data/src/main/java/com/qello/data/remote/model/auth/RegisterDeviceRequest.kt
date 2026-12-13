@@ -11,4 +11,5 @@ data class RegisterDeviceRequest(
     val countryCode: String,
     val coarseRegionCode: String,
     val locale: String,
+    val agreements: List<TermsAgreementRequest>,
 )
