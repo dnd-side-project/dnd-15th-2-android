@@ -32,16 +32,12 @@ class TermsDetailViewModel @AssistedInject constructor(
         }
         .stateIn(
             scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+            started = SharingStarted.Lazily,
             initialValue = TermsDetailUiState.Loading,
         )
 
     @AssistedFactory
     interface Factory {
         fun create(type: TermsType): TermsDetailViewModel
-    }
-
-    private companion object {
-        const val STOP_TIMEOUT_MILLIS = 5_000L
     }
 }
