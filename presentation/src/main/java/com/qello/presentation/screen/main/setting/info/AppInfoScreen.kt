@@ -5,11 +5,9 @@ import android.os.Build
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -25,7 +23,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import com.qello.presentation.R
-import com.qello.presentation.designsystem.component.button.QelloBackButton
 import com.qello.presentation.designsystem.component.spacer.QelloSpacer
 import com.qello.presentation.designsystem.component.text.QelloText
 import com.qello.presentation.designsystem.theme.QelloColorPalette
@@ -34,6 +31,7 @@ import com.qello.presentation.screen.main.setting.component.SettingCard
 import com.qello.presentation.screen.main.setting.component.SettingDivider
 import com.qello.presentation.screen.main.setting.component.SettingMenuRow
 import com.qello.presentation.screen.main.setting.component.SettingSectionTitle
+import com.qello.presentation.screen.main.setting.component.SettingSubScreenHeader
 
 private const val MAPBOX_URL = "https://www.mapbox.com/about/maps/"
 private const val OPENSTREETMAP_URL = "https://www.openstreetmap.org/copyright"
@@ -41,10 +39,12 @@ private const val OPENSTREETMAP_URL = "https://www.openstreetmap.org/copyright"
 @Composable
 fun AppInfoScreen(
     onBack: () -> Unit,
+    onNavigateToOpenSourceLicenses: () -> Unit,
 ) {
     AppInfoContent(
         versionName = rememberAppVersionName(),
         onBack = onBack,
+        onNavigateToOpenSourceLicenses = onNavigateToOpenSourceLicenses,
     )
 }
 
@@ -52,14 +52,20 @@ fun AppInfoScreen(
 private fun AppInfoContent(
     versionName: String,
     onBack: () -> Unit,
+    onNavigateToOpenSourceLicenses: () -> Unit,
 ) {
     val uriHandler = LocalUriHandler.current
 
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxSize()
             .background(QelloTheme.colors.background.normalStrong),
     ) {
+        SettingSubScreenHeader(
+            title = stringResource(R.string.app_info_title),
+            onBack = onBack,
+        )
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -71,21 +77,6 @@ private fun AppInfoContent(
                     bottom = QelloTheme.spacing.spacing24,
                 ),
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(QelloTheme.iconSize.size48),
-                contentAlignment = Alignment.Center,
-            ) {
-                QelloText(
-                    text = stringResource(R.string.app_info_title),
-                    style = QelloTheme.typography.heading2,
-                    color = QelloTheme.colors.label.strong,
-                )
-            }
-
-            QelloSpacer(QelloTheme.spacing.spacing36)
-
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -134,6 +125,17 @@ private fun AppInfoContent(
                 )
             }
 
+            QelloSpacer(QelloTheme.spacing.spacing24)
+
+            SettingSectionTitle(text = stringResource(R.string.app_info_section_open_source))
+
+            SettingCard {
+                SettingMenuRow(
+                    label = stringResource(R.string.open_source_licenses_title),
+                    onClick = onNavigateToOpenSourceLicenses,
+                )
+            }
+
             QelloSpacer(QelloTheme.spacing.spacing40)
 
             QelloText(
@@ -146,13 +148,6 @@ private fun AppInfoContent(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-
-        QelloBackButton(
-            onClick = onBack,
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(start = QelloTheme.spacing.spacing18, top = QelloTheme.spacing.spacing36),
-        )
     }
 }
 

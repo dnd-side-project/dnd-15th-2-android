@@ -98,11 +98,51 @@ fun SettingMenuRow(
     }
 }
 
+@Composable
+fun SettingLinkRow(
+    label: String,
+    caption: String?,
+    onClick: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    SettingClickableRow(
+        onClick = onClick ?: {},
+        modifier = modifier,
+        enabled = onClick != null,
+    ) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(end = QelloTheme.spacing.spacing12),
+        ) {
+            QelloText(
+                text = label,
+                style = QelloTheme.typography.body2,
+                color = QelloTheme.colors.label.normal1,
+            )
+
+            if (caption != null) {
+                QelloText(
+                    text = caption,
+                    style = QelloTheme.typography.caption3,
+                    color = QelloTheme.colors.label.assistive,
+                    modifier = Modifier.padding(top = QelloTheme.spacing.spacing2),
+                )
+            }
+        }
+
+        onClick?.let {
+            SettingChevron()
+        }
+    }
+}
+
 /** ripple 대신 눌린 동안 배경색을 바꿔 터치 피드백을 준다. (QelloProfileImageField와 같은 방식) */
 @Composable
 private fun SettingClickableRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -115,6 +155,7 @@ private fun SettingClickableRow(
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
+                enabled = enabled,
                 role = Role.Button,
                 onClick = onClick,
             )

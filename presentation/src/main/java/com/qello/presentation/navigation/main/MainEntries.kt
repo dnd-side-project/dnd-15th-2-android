@@ -22,6 +22,7 @@ import com.qello.presentation.screen.main.sent.list.SentQuestionListScreen
 import com.qello.presentation.screen.main.sent.share.SentQuestionShareScreen
 import com.qello.presentation.screen.main.setting.SettingScreen
 import com.qello.presentation.screen.main.setting.info.AppInfoScreen
+import com.qello.presentation.screen.main.setting.oss.OpenSourceLicensesScreen
 import com.qello.presentation.screen.main.setting.profile.ProfileEditScreen
 import com.qello.presentation.screen.main.setting.report.ReportHistoryRoute
 import com.qello.presentation.screen.main.setting.terms.TermsPolicyScreen
@@ -213,7 +214,14 @@ fun EntryProviderScope<NavKey>.mainEntries(
     }
 
     entry<MainNavKey.AppInfo> {
-        AppInfoScreen(onBack = { navigator.goBack() })
+        AppInfoScreen(
+            onBack = { navigator.goBack() },
+            onNavigateToOpenSourceLicenses = { navigator.navigate(MainNavKey.OpenSourceLicenses) },
+        )
+    }
+
+    entry<MainNavKey.OpenSourceLicenses> {
+        OpenSourceLicensesScreen(onBack = { navigator.goBack() })
     }
 }
 

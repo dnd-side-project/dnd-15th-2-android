@@ -129,8 +129,13 @@
     <string name="app_info_section_map">지도 정보</string>
     <string name="app_info_map_mapbox">© Mapbox</string>
     <string name="app_info_map_openstreetmap">© OpenStreetMap contributors</string>
+    <string name="app_info_section_open_source">오픈소스</string>
     <string name="app_info_company_name">회사명</string>
     <string name="app_info_copyright">© %1$s. All rights reserved.</string>
+
+    <!-- Open source licenses -->
+    <string name="open_source_licenses_title">오픈소스 라이선스</string>
+    <string name="open_source_licenses_error">목록을 불러오지 못했어요.</string>
 
     <!-- Report history -->
     <string name="report_history_tab_all">전체</string>
