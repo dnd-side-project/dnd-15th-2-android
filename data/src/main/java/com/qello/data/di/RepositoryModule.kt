@@ -4,6 +4,7 @@ import com.qello.data.repository.DirectionRepositoryImpl
 import com.qello.data.repository.InboxRepositoryImpl
 import com.qello.data.repository.MediaRepositoryImpl
 import com.qello.data.repository.NotificationRepositoryImpl
+import com.qello.data.repository.OpenSourceLicenseRepositoryImpl
 import com.qello.data.repository.ProfileRepositoryImpl
 import com.qello.data.repository.PushDeviceRepositoryImpl
 import com.qello.data.repository.QuestionRepositoryImpl
@@ -15,6 +16,7 @@ import com.qello.domain.repository.DirectionRepository
 import com.qello.domain.repository.InboxRepository
 import com.qello.domain.repository.MediaRepository
 import com.qello.domain.repository.NotificationRepository
+import com.qello.domain.repository.OpenSourceLicenseRepository
 import com.qello.domain.repository.ProfileRepository
 import com.qello.domain.repository.PushDeviceRepository
 import com.qello.domain.repository.QuestionRepository
@@ -97,4 +99,10 @@ interface RepositoryModule {
     fun bindsTermsRepository(
         impl: TermsRepositoryImpl,
     ): TermsRepository
+
+    @Binds
+    @Singleton
+    fun bindsOpenSourceLicenseRepository(
+        impl: OpenSourceLicenseRepositoryImpl,
+    ): OpenSourceLicenseRepository
 }
