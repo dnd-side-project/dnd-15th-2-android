@@ -18,6 +18,7 @@ import com.qello.presentation.navigation.login.loginEntries
 import com.qello.presentation.navigation.main.MainNavKey
 import com.qello.presentation.navigation.main.mainEntries
 import com.qello.presentation.screen.splash.SplashScreen
+import com.qello.presentation.screen.terms.TermsDetailScreen
 
 private val TOP_LEVEL_KEYS: Set<NavKey> = setOf(
     AppNavKey.Splash,
@@ -58,6 +59,13 @@ fun AppNavHost(
             SplashScreen(
                 onNavigateToLogin = { navigator.resetTo(LoginNavKey.Login) },
                 onNavigateToMain = { navigator.resetTo(MainNavKey.Main) },
+            )
+        }
+
+        entry<AppNavKey.TermsDetail> { key ->
+            TermsDetailScreen(
+                type = key.type,
+                onBack = { navigator.goBack() },
             )
         }
 

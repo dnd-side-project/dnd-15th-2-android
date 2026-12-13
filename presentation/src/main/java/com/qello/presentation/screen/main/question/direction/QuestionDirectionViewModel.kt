@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.qello.domain.repository.DirectionRepository
 import com.qello.domain.result.AppResult
 import com.qello.domain.result.asResult
-import com.qello.presentation.mapper.toMessageRes
+import com.qello.presentation.mapper.toUiMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -66,7 +66,7 @@ class QuestionDirectionViewModel @Inject constructor(
 
                     is AppResult.Error -> {
                         isSending.value = false
-                        _sideEffect.send(QuestionDirectionSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(QuestionDirectionSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }

@@ -27,6 +27,7 @@ import com.mapbox.maps.plugin.locationcomponent.OnIndicatorBearingChangedListene
 import com.mapbox.maps.plugin.locationcomponent.OnIndicatorPositionChangedListener
 import com.mapbox.maps.plugin.locationcomponent.createDefault2DPuck
 import com.mapbox.maps.plugin.locationcomponent.location
+import com.qello.presentation.designsystem.theme.QelloTheme
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
@@ -67,8 +68,8 @@ fun QelloMap(
     MapboxMap(
         modifier = modifier,
         scaleBar = {},
-        logo = {},
-        attribution = {},
+        logo = { Logo() },
+        attribution = { Attribution(iconColor = QelloTheme.colors.label.assistive) },
         style = {
             MapStyle(style = QelloMapDefaults.STYLE_URL)
         },

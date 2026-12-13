@@ -58,6 +58,7 @@ import com.qello.presentation.designsystem.component.image.QelloCommentItem
 import com.qello.presentation.designsystem.component.text.QelloText
 import com.qello.presentation.designsystem.theme.QelloColorPalette
 import com.qello.presentation.designsystem.theme.QelloTheme
+import com.qello.presentation.model.asString
 import kotlinx.coroutines.launch
 
 @Composable
@@ -88,7 +89,7 @@ fun ReceivedQuestionDetailScreen(
     LaunchedEffect(Unit) {
         viewModel.sideEffect.collect { effect ->
             when (effect) {
-                is ReceivedQuestionDetailSideEffect.ShowSnackbar -> showSnackbar(resources.getString(effect.message))
+                is ReceivedQuestionDetailSideEffect.ShowSnackbar -> showSnackbar(effect.message.asString(resources))
                 ReceivedQuestionDetailSideEffect.AnswerSubmitted -> commentInput = ""
                 ReceivedQuestionDetailSideEffect.ReportSubmitted -> showReportComplete = true
 

@@ -17,8 +17,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
+import com.qello.domain.model.TermsType
 import com.qello.presentation.R
 import com.qello.presentation.common.rememberSinglePhotoPicker
+import com.qello.presentation.designsystem.component.bottomsheet.QelloBottomSheet
 import com.qello.presentation.designsystem.component.button.QelloBackButton
 import com.qello.presentation.designsystem.component.button.QelloLargeButton
 import com.qello.presentation.designsystem.component.item.QelloProfileImageField
@@ -26,12 +28,14 @@ import com.qello.presentation.designsystem.component.loading.QelloLoadingOverlay
 import com.qello.presentation.designsystem.component.spacer.QelloSpacer
 import com.qello.presentation.designsystem.component.text.QelloTextField
 import com.qello.presentation.designsystem.theme.QelloTheme
-import com.qello.presentation.mapper.message
+import com.qello.presentation.model.asString
+import com.qello.presentation.screen.terms.component.TermsAgreementContent
 
 @Composable
 fun NicknameScreen(
     onBackClick: () -> Unit,
     onNavigateToWelcome: (nickname: String) -> Unit,
+    onNavigateToTermsDetail: (TermsType) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: NicknameViewModel = hiltViewModel(),
     showSnackbar: suspend (message: String) -> Unit,
@@ -50,7 +54,7 @@ fun NicknameScreen(
         viewModel.sideEffect.collect { effect ->
             when (effect) {
                 is NicknameSideEffect.NavigateToWelcome -> currentOnNavigateToWelcome(effect.nickname)
-                is NicknameSideEffect.ShowSnackbar -> showSnackbar(resources.getString(effect.message))
+                is NicknameSideEffect.ShowSnackbar -> showSnackbar(effect.message.asString(resources))
             }
         }
     }
@@ -83,7 +87,7 @@ fun NicknameScreen(
                 label = stringResource(R.string.nickname_label),
                 placeholder = stringResource(R.string.nickname_placeholder),
                 isError = uiState.nicknameError != null,
-                supportingText = uiState.nicknameError?.message(),
+                supportingText = uiState.nicknameError?.asString(resources),
             )
         }
 
@@ -96,6 +100,23 @@ fun NicknameScreen(
                 .padding(bottom = QelloTheme.spacing.spacing24),
             onClick = viewModel::onSignUpClick,
         )
+    }
+
+    if (uiState.isTermsSheetVisible) {
+        QelloBottomSheet(onDismissRequest = viewModel::onTermsSheetDismiss) { hideSheet ->
+            TermsAgreementContent(
+                agreedItems = uiState.agreedItems,
+                onToggle = viewModel::onAgreementToggle,
+                onToggleAll = viewModel::onAgreementToggleAll,
+                onDetailClick = { type -> hideSheet { onNavigateToTermsDetail(type) } },
+                onAgreeClick = {
+                    hideSheet {
+                        viewModel.onTermsSheetDismiss()
+                        viewModel.onAgreeAndSignUpClick()
+                    }
+                },
+            )
+        }
     }
 
     if (uiState.isSubmitting) {

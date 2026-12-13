@@ -37,6 +37,7 @@ import com.qello.presentation.designsystem.component.tab.QelloTabRow
 import com.qello.presentation.designsystem.component.text.QelloText
 import com.qello.presentation.designsystem.theme.QelloTheme
 import com.qello.presentation.model.ReportUiModel
+import com.qello.presentation.model.asString
 import com.qello.presentation.screen.main.setting.report.component.ReportDetailDialog
 import com.qello.presentation.screen.main.setting.report.component.dotColor
 import com.qello.presentation.screen.main.setting.report.component.titleRes
@@ -56,7 +57,7 @@ fun ReportHistoryRoute(
     LaunchedEffect(Unit) {
         viewModel.sideEffect.collect { effect ->
             when (effect) {
-                is ReportHistorySideEffect.ShowSnackbar -> showSnackbar(resources.getString(effect.message))
+                is ReportHistorySideEffect.ShowSnackbar -> showSnackbar(effect.message.asString(resources))
             }
         }
     }

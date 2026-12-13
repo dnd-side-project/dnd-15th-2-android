@@ -8,7 +8,8 @@ import com.qello.domain.repository.QuestionRepository
 import com.qello.domain.result.AppResult
 import com.qello.domain.result.asResult
 import com.qello.presentation.R
-import com.qello.presentation.mapper.toMessageRes
+import com.qello.presentation.mapper.toUiMessage
+import com.qello.presentation.model.UiMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -81,7 +82,7 @@ class QuestionComposeViewModel @Inject constructor(
 
                     is AppResult.Error -> {
                         isLoadingQuestions.value = false
-                        _sideEffect.send(QuestionComposeSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(QuestionComposeSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }
@@ -107,12 +108,14 @@ class QuestionComposeViewModel @Inject constructor(
                         isUploadingPhoto.value = false
                         uploadedMediaId.value = result.data.mediaId
                         Timber.d("이미지 업로드 완료, mediaId=${result.data.mediaId}")
-                        _sideEffect.send(QuestionComposeSideEffect.ShowSnackbar(R.string.question_compose_photo_upload_success))
+                        _sideEffect.send(
+                            QuestionComposeSideEffect.ShowSnackbar(UiMessage.Resource(R.string.question_compose_photo_upload_success)),
+                        )
                     }
 
                     is AppResult.Error -> {
                         isUploadingPhoto.value = false
-                        _sideEffect.send(QuestionComposeSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(QuestionComposeSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }

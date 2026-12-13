@@ -26,6 +26,7 @@ dependencies {
 
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.aboutlibraries.core)
 
     testImplementation(libs.ktor.client.mock)
 }

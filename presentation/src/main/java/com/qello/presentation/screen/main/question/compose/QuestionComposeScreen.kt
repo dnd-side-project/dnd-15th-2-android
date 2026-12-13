@@ -71,6 +71,7 @@ import com.qello.presentation.designsystem.component.text.QelloTextArea
 import com.qello.presentation.designsystem.theme.QelloColorPalette
 import com.qello.presentation.designsystem.theme.QelloSpacing
 import com.qello.presentation.designsystem.theme.QelloTheme
+import com.qello.presentation.model.asString
 import kotlinx.coroutines.delay
 import kotlin.math.absoluteValue
 
@@ -96,7 +97,7 @@ fun QuestionComposeScreen(
     LaunchedEffect(Unit) {
         viewModel.sideEffect.collect { effect ->
             when (effect) {
-                is QuestionComposeSideEffect.ShowSnackbar -> showSnackbar(resources.getString(effect.message))
+                is QuestionComposeSideEffect.ShowSnackbar -> showSnackbar(effect.message.asString(resources))
             }
         }
     }

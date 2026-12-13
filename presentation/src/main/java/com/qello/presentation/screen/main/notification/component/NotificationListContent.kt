@@ -1,6 +1,5 @@
 package com.qello.presentation.screen.main.notification.component
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,6 +10,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
@@ -19,8 +19,10 @@ import com.qello.domain.result.AppError
 import com.qello.presentation.R
 import com.qello.presentation.designsystem.component.item.QelloNotificationItem
 import com.qello.presentation.designsystem.theme.QelloTheme
-import com.qello.presentation.mapper.toMessageRes
+import com.qello.presentation.mapper.toUiMessage
 import com.qello.presentation.model.NotificationItemUiModel
+import com.qello.presentation.model.UiMessage
+import com.qello.presentation.model.asString
 
 @Composable
 fun NotificationListContent(
@@ -45,7 +47,7 @@ fun NotificationListContent(
             contentAlignment = Alignment.Center,
         ) {
             NotificationRetryContent(
-                message = stringResource(refresh.error.toLoadErrorMessageRes()),
+                message = refresh.error.toLoadErrorMessage().asString(LocalResources.current),
                 onRetry = notifications::retry,
             )
         }
@@ -101,5 +103,5 @@ fun NotificationListContent(
     }
 }
 
-@StringRes
-private fun Throwable.toLoadErrorMessageRes(): Int = (this as? AppError)?.toMessageRes() ?: R.string.error_request_failed
+private fun Throwable.toLoadErrorMessage(): UiMessage =
+    (this as? AppError)?.toUiMessage() ?: UiMessage.Resource(R.string.error_request_failed)

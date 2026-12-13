@@ -30,6 +30,7 @@ import com.qello.presentation.designsystem.component.map.QelloMap
 import com.qello.presentation.designsystem.component.text.QelloText
 import com.qello.presentation.designsystem.theme.QelloTheme
 import com.qello.presentation.common.CompassDirection
+import com.qello.presentation.model.asString
 import com.qello.presentation.screen.main.question.component.QuestionStatusHeader
 import com.qello.presentation.screen.main.question.component.QuestionStatusImage
 
@@ -50,7 +51,7 @@ fun QuestionDirectionScreen(
         viewModel.sideEffect.collect { effect ->
             when (effect) {
                 QuestionDirectionSideEffect.NavigateToComplete -> onSendComplete()
-                is QuestionDirectionSideEffect.ShowSnackbar -> showSnackbar(resources.getString(effect.message))
+                is QuestionDirectionSideEffect.ShowSnackbar -> showSnackbar(effect.message.asString(resources))
             }
         }
     }
@@ -102,7 +103,7 @@ fun QuestionDirectionScreen(
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
                     .padding(horizontal = QelloTheme.spacing.spacing20)
-                    .padding(bottom = QelloTheme.spacing.spacing24),
+                    .padding(bottom = QelloTheme.spacing.spacing32),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 QelloText(

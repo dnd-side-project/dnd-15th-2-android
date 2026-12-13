@@ -20,6 +20,7 @@ import com.qello.presentation.designsystem.component.button.QelloBackButton
 import com.qello.presentation.designsystem.component.spacer.QelloSpacer
 import com.qello.presentation.designsystem.component.text.QelloText
 import com.qello.presentation.designsystem.theme.QelloTheme
+import com.qello.presentation.model.asString
 import com.qello.presentation.screen.main.setting.component.SettingCard
 import com.qello.presentation.screen.main.setting.component.SettingDivider
 import com.qello.presentation.screen.main.setting.component.SettingMenuRow
@@ -33,6 +34,7 @@ fun SettingScreen(
     onNavigateToNotification: () -> Unit,
     onNavigateToQuestionSuggestList: () -> Unit,
     onNavigateToReportHistory: () -> Unit,
+    onNavigateToTermsPolicy: () -> Unit,
     onNavigateToAppInfo: () -> Unit,
     showSnackbar: suspend (message: String) -> Unit,
     viewModel: SettingViewModel = hiltViewModel(),
@@ -43,11 +45,34 @@ fun SettingScreen(
     LaunchedEffect(Unit) {
         viewModel.sideEffect.collect { effect ->
             when (effect) {
-                is SettingSideEffect.ShowSnackbar -> showSnackbar(resources.getString(effect.message))
+                is SettingSideEffect.ShowSnackbar -> showSnackbar(effect.message.asString(resources))
             }
         }
     }
 
+    SettingContent(
+        uiState = uiState,
+        onBack = onBack,
+        onNavigateToProfileEdit = onNavigateToProfileEdit,
+        onNavigateToNotification = onNavigateToNotification,
+        onNavigateToQuestionSuggestList = onNavigateToQuestionSuggestList,
+        onNavigateToReportHistory = onNavigateToReportHistory,
+        onNavigateToTermsPolicy = onNavigateToTermsPolicy,
+        onNavigateToAppInfo = onNavigateToAppInfo,
+    )
+}
+
+@Composable
+private fun SettingContent(
+    uiState: SettingUiState,
+    onBack: () -> Unit,
+    onNavigateToProfileEdit: () -> Unit,
+    onNavigateToNotification: () -> Unit,
+    onNavigateToQuestionSuggestList: () -> Unit,
+    onNavigateToReportHistory: () -> Unit,
+    onNavigateToTermsPolicy: () -> Unit,
+    onNavigateToAppInfo: () -> Unit,
+) {
     Column(
         modifier = Modifier.fillMaxSize().background(QelloTheme.gradient.backgroundStrong),
     ) {
@@ -109,6 +134,13 @@ fun SettingScreen(
             SettingSectionTitle(text = stringResource(R.string.setting_section_info))
 
             SettingCard {
+                SettingMenuRow(
+                    label = stringResource(R.string.setting_menu_terms_policy),
+                    onClick = onNavigateToTermsPolicy,
+                )
+
+                SettingDivider()
+
                 SettingMenuRow(
                     label = stringResource(R.string.setting_menu_app_info),
                     onClick = onNavigateToAppInfo,

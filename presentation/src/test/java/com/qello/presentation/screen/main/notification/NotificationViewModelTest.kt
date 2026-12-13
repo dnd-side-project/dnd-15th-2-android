@@ -14,6 +14,7 @@ import com.qello.domain.model.NotificationUnreadSignal
 import com.qello.domain.result.AppError
 import com.qello.presentation.R
 import com.qello.presentation.model.NotificationItemUiModel
+import com.qello.presentation.model.UiMessage
 import com.qello.presentation.screen.main.notification.permission.NotificationPermissionResult
 import com.qello.presentation.testing.MainDispatcherRule
 import kotlinx.coroutines.CompletableDeferred
@@ -180,7 +181,7 @@ class NotificationViewModelTest {
         viewModel.sideEffect.test {
             viewModel.onPushToggle(false)
 
-            assertEquals(NotificationSideEffect.ShowSnackbar(R.string.error_server), awaitItem())
+            assertEquals(NotificationSideEffect.ShowSnackbar(UiMessage.Resource(R.string.error_request_failed)), awaitItem())
         }
         assertTrue(viewModel.uiState.value.push.serverEnabled)
         assertFalse(viewModel.uiState.value.push.isUpdating)
@@ -213,7 +214,7 @@ class NotificationViewModelTest {
         viewModel.sideEffect.test {
             viewModel.onDeleteConfirm()
 
-            assertEquals(NotificationSideEffect.ShowSnackbar(R.string.error_server), awaitItem())
+            assertEquals(NotificationSideEffect.ShowSnackbar(UiMessage.Resource(R.string.error_request_failed)), awaitItem())
         }
         assertEquals(3, viewModel.uiState.value.unreadCount)
     }
@@ -288,7 +289,7 @@ class NotificationViewModelTest {
         viewModel.sideEffect.test {
             viewModel.onNotificationClick(item(id = 1L, type = NotificationType.ANSWER_RECEIVED, hasTarget = true))
 
-            assertEquals(NotificationSideEffect.ShowSnackbar(R.string.notification_unavailable_gone), awaitItem())
+            assertEquals(NotificationSideEffect.ShowSnackbar(UiMessage.Resource(R.string.notification_unavailable_gone)), awaitItem())
             expectNoEvents()
         }
     }

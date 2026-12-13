@@ -6,7 +6,7 @@ import com.qello.domain.repository.DirectionRepository
 import com.qello.domain.repository.InboxRepository
 import com.qello.domain.result.AppResult
 import com.qello.domain.result.asResult
-import com.qello.presentation.mapper.toMessageRes
+import com.qello.presentation.mapper.toUiMessage
 import com.qello.presentation.mapper.toUiModel
 import com.qello.presentation.screen.main.share.QuestionShareSideEffect
 import com.qello.presentation.screen.main.share.QuestionShareUiState
@@ -64,7 +64,7 @@ class ReceivedQuestionShareViewModel @Inject constructor(
 
                     is AppResult.Error -> {
                         uiStateFlow.value = uiStateFlow.value.copy(isLoading = false)
-                        _sideEffect.send(QuestionShareSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(QuestionShareSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }
@@ -82,7 +82,7 @@ class ReceivedQuestionShareViewModel @Inject constructor(
                     is AppResult.Success -> uiStateFlow.value = uiStateFlow.value.copy(answers = result.data.map { it.toUiModel() })
 
                     is AppResult.Error -> {
-                        _sideEffect.send(QuestionShareSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(QuestionShareSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }

@@ -2,11 +2,22 @@ package com.qello.presentation.designsystem.theme
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+
+/**
+ * 비활성 버튼 색. 눌림·호버 상태가 없으므로 한 쌍만 둔다.
+ */
+@Immutable
+data class QelloDisabledColors(
+    val container: Color,
+    val label: Color,
+)
 
 @Immutable
 data class QelloButtonColors(
     val lightButtonColors: QelloStateThemeColors,
     val darkButtonColors: QelloStateThemeColors,
+    val disabledButtonColors: QelloDisabledColors,
 )
 
 internal val QelloButtonColorsScheme = QelloButtonColors(
@@ -33,6 +44,10 @@ internal val QelloButtonColorsScheme = QelloButtonColors(
             hover = QelloColorPalette.Bule60,
             press = QelloColorPalette.Bule50
         )
+    ),
+    disabledButtonColors = QelloDisabledColors(
+        container = QelloColorPalette.Neutral20,
+        label = QelloColorPalette.Neutral55,
     ),
 )
 

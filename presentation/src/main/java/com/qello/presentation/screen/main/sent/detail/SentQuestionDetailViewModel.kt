@@ -9,7 +9,7 @@ import com.qello.domain.repository.DirectionRepository
 import com.qello.domain.repository.SentPostRepository
 import com.qello.domain.result.AppResult
 import com.qello.domain.result.asResult
-import com.qello.presentation.mapper.toMessageRes
+import com.qello.presentation.mapper.toUiMessage
 import com.qello.presentation.mapper.toUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -65,7 +65,7 @@ class SentQuestionDetailViewModel @Inject constructor(
 
                     is AppResult.Error -> {
                         uiStateFlow.value = uiStateFlow.value.copy(isLoading = false)
-                        _sideEffect.send(SentQuestionDetailSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(SentQuestionDetailSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }
@@ -83,7 +83,7 @@ class SentQuestionDetailViewModel @Inject constructor(
                     is AppResult.Success -> setAnswers(result.data)
 
                     is AppResult.Error -> {
-                        _sideEffect.send(SentQuestionDetailSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(SentQuestionDetailSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }
@@ -112,7 +112,7 @@ class SentQuestionDetailViewModel @Inject constructor(
 
                     is AppResult.Error -> {
                         updateAnswer(answer)
-                        _sideEffect.send(SentQuestionDetailSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(SentQuestionDetailSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }
@@ -132,7 +132,7 @@ class SentQuestionDetailViewModel @Inject constructor(
                     is AppResult.Success -> _sideEffect.send(SentQuestionDetailSideEffect.ReportSubmitted)
 
                     is AppResult.Error -> {
-                        _sideEffect.send(SentQuestionDetailSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(SentQuestionDetailSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }

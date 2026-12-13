@@ -7,7 +7,7 @@ import com.qello.domain.model.SentPostCursor
 import com.qello.domain.repository.SentPostRepository
 import com.qello.domain.result.AppResult
 import com.qello.domain.result.asResult
-import com.qello.presentation.mapper.toMessageRes
+import com.qello.presentation.mapper.toUiMessage
 import com.qello.presentation.mapper.toUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -84,7 +84,7 @@ class SentQuestionListViewModel @Inject constructor(
 
                     is AppResult.Error -> {
                         isLoadingMore.value = false
-                        _sideEffect.send(SentQuestionListSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(SentQuestionListSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }
@@ -108,7 +108,7 @@ class SentQuestionListViewModel @Inject constructor(
 
                     is AppResult.Error -> {
                         isLoading.value = false
-                        _sideEffect.send(SentQuestionListSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(SentQuestionListSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }

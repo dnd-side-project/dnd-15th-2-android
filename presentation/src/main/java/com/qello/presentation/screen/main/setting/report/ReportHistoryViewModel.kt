@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.qello.domain.repository.ReportRepository
 import com.qello.domain.result.AppResult
 import com.qello.domain.result.asResult
-import com.qello.presentation.mapper.toMessageRes
+import com.qello.presentation.mapper.toUiMessage
 import com.qello.presentation.mapper.toUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -58,7 +58,7 @@ class ReportHistoryViewModel @Inject constructor(
 
                     is AppResult.Error -> {
                         _uiState.update { it.copy(isLoading = false) }
-                        _sideEffect.send(ReportHistorySideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(ReportHistorySideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }
@@ -94,7 +94,7 @@ class ReportHistoryViewModel @Inject constructor(
 
                     is AppResult.Error -> {
                         _uiState.update { it.copy(isLoadingMore = false) }
-                        _sideEffect.send(ReportHistorySideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(ReportHistorySideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }
@@ -119,7 +119,7 @@ class ReportHistoryViewModel @Inject constructor(
 
                     is AppResult.Error -> {
                         _uiState.update { it.copy(isLoading = false) }
-                        _sideEffect.send(ReportHistorySideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(ReportHistorySideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }

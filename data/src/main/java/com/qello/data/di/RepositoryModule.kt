@@ -4,21 +4,25 @@ import com.qello.data.repository.DirectionRepositoryImpl
 import com.qello.data.repository.InboxRepositoryImpl
 import com.qello.data.repository.MediaRepositoryImpl
 import com.qello.data.repository.NotificationRepositoryImpl
+import com.qello.data.repository.OpenSourceLicenseRepositoryImpl
 import com.qello.data.repository.ProfileRepositoryImpl
 import com.qello.data.repository.PushDeviceRepositoryImpl
 import com.qello.data.repository.QuestionRepositoryImpl
 import com.qello.data.repository.ReportRepositoryImpl
 import com.qello.data.repository.SentPostRepositoryImpl
+import com.qello.data.repository.TermsRepositoryImpl
 import com.qello.data.repository.UserAccountRepositoryImpl
 import com.qello.domain.repository.DirectionRepository
 import com.qello.domain.repository.InboxRepository
 import com.qello.domain.repository.MediaRepository
 import com.qello.domain.repository.NotificationRepository
+import com.qello.domain.repository.OpenSourceLicenseRepository
 import com.qello.domain.repository.ProfileRepository
 import com.qello.domain.repository.PushDeviceRepository
 import com.qello.domain.repository.QuestionRepository
 import com.qello.domain.repository.ReportRepository
 import com.qello.domain.repository.SentPostRepository
+import com.qello.domain.repository.TermsRepository
 import com.qello.domain.repository.UserAccountRepository
 import dagger.Binds
 import dagger.Module
@@ -89,4 +93,16 @@ interface RepositoryModule {
     fun bindsPushDeviceRepository(
         impl: PushDeviceRepositoryImpl,
     ): PushDeviceRepository
+
+    @Binds
+    @Singleton
+    fun bindsTermsRepository(
+        impl: TermsRepositoryImpl,
+    ): TermsRepository
+
+    @Binds
+    @Singleton
+    fun bindsOpenSourceLicenseRepository(
+        impl: OpenSourceLicenseRepositoryImpl,
+    ): OpenSourceLicenseRepository
 }

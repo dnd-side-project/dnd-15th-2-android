@@ -55,16 +55,7 @@
 
     <!-- Error 임시문구 -->
     <string name="error_network">네트워크 연결을 확인해 주세요</string>
-    <string name="error_unauthorized">인증이 만료되었어요. 다시 시도해 주세요</string>
-    <string name="error_forbidden">현재 이용할 수 없는 계정이에요</string>
-    <string name="error_not_found">요청한 정보를 찾을 수 없어요</string>
-    <string name="error_too_many_requests">잠시 후 다시 시도해 주세요</string>
-    <string name="error_service_unavailable">일시적으로 이용할 수 없어요. 잠시 후 다시 시도해 주세요</string>
-    <string name="error_server">서버에 문제가 생겼어요. 잠시 후 다시 시도해 주세요</string>
     <string name="error_request_failed">요청을 처리하지 못했어요</string>
-
-    <string name="nickname_error_duplicated">이미 사용 중인 닉네임이에요</string>
-    <string name="nickname_error_inappropriate">사용할 수 없는 닉네임이에요</string>
 
     <!-- Direction -->
     <string name="direction_north">북쪽</string>
@@ -103,6 +94,7 @@
     <string name="setting_menu_notification">알림</string>
     <string name="setting_menu_question_suggest">질문 제안 확인</string>
     <string name="setting_menu_report_history">신고 조회</string>
+    <string name="setting_menu_terms_policy">약관 및 정책</string>
     <string name="setting_menu_app_info">앱 정보</string>
     <string name="profile_edit_title">프로필 편집</string>
     <string name="report_history_title">신고 목록</string>
@@ -115,22 +107,32 @@
     <string name="profile_edit_nickname_placeholder">새로운 닉네임을 입력해주세요.</string>
     <string name="profile_edit_save">변경하기</string>
     <string name="profile_edit_success">프로필을 변경했어요.</string>
-    <string name="profile_edit_nickname_unavailable">이미 사용 중이거나 아직 바꿀 수 없는 닉네임이에요.</string>
     <string name="profile_edit_image_rejected">사용할 수 없는 사진이에요. 다른 사진을 골라주세요.</string>
+
+    <!-- Terms -->
+    <string name="terms_title_service">서비스 이용약관</string>
+    <string name="terms_title_privacy">개인정보 처리방침</string>
+    <string name="terms_title_location">위치기반서비스 이용약관</string>
+    <string name="terms_effective_date">시행일 %1$s</string>
+    <string name="terms_detail_error">약관을 불러오지 못했어요.</string>
+    <string name="terms_policy_title">약관 및 정책</string>
+    <string name="terms_agreement_title">켈로를 시작하기 전에\n약관에 동의해주세요</string>
+    <string name="terms_agreement_description">필수 약관에 모두 동의해야 가입할 수 있어요.</string>
+    <string name="terms_agreement_all">전체 동의하기</string>
+    <string name="terms_agreement_required">(필수)</string>
+    <string name="terms_agreement_age_over_14">만 14세 이상입니다</string>
+    <string name="terms_agreement_detail_description">%1$s 자세히 보기</string>
+    <string name="terms_agreement_submit">동의하고 가입하기</string>
 
     <!-- App Info -->
     <string name="app_info_version">버전 %1$s</string>
-    <string name="app_info_section_terms">약관 및 정책</string>
-    <string name="app_info_terms_service">서비스 이용약관</string>
-    <string name="app_info_terms_privacy">개인정보 처리방침</string>
-    <string name="app_info_terms_location">위치기반서비스 이용약관</string>
-    <string name="app_info_terms_placeholder">약관을 준비하고 있어요.</string>
-    <string name="app_info_section_map">지도 정보</string>
-    <string name="app_info_map_mapbox">© Mapbox</string>
-    <string name="app_info_map_openstreetmap">© OpenStreetMap contributors</string>
-    <string name="app_info_map_privacy_policy">© Mapbox 개인정보 처리방침</string>
+    <string name="app_info_section_open_source">오픈소스</string>
     <string name="app_info_company_name">회사명</string>
     <string name="app_info_copyright">© %1$s. All rights reserved.</string>
+
+    <!-- Open source licenses -->
+    <string name="open_source_licenses_title">오픈소스 라이선스</string>
+    <string name="open_source_licenses_error">목록을 불러오지 못했어요.</string>
 
     <!-- Report history -->
     <string name="report_history_tab_all">전체</string>

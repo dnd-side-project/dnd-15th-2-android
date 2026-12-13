@@ -39,6 +39,7 @@ import com.qello.presentation.designsystem.component.image.QelloQuestionCard
 import com.qello.presentation.designsystem.component.loading.QelloLoadingOverlay
 import com.qello.presentation.designsystem.component.text.QelloText
 import com.qello.presentation.designsystem.theme.QelloTheme
+import com.qello.presentation.model.asString
 
 @Composable
 fun SentQuestionListScreen(
@@ -56,7 +57,7 @@ fun SentQuestionListScreen(
     LaunchedEffect(Unit) {
         viewModel.sideEffect.collect { effect ->
             when (effect) {
-                is SentQuestionListSideEffect.ShowSnackbar -> showSnackbar(resources.getString(effect.message))
+                is SentQuestionListSideEffect.ShowSnackbar -> showSnackbar(effect.message.asString(resources))
             }
         }
     }

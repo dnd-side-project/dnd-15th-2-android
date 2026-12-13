@@ -33,7 +33,7 @@ import com.qello.presentation.designsystem.component.text.QelloText
 import com.qello.presentation.designsystem.component.text.QelloTextField
 import com.qello.presentation.designsystem.theme.QelloColorPalette
 import com.qello.presentation.designsystem.theme.QelloTheme
-import com.qello.presentation.mapper.message
+import com.qello.presentation.model.asString
 
 private val ProfileImageSize = 160.dp
 
@@ -53,7 +53,7 @@ fun ProfileEditScreen(
     LaunchedEffect(Unit) {
         viewModel.sideEffect.collect { effect ->
             when (effect) {
-                is ProfileEditSideEffect.ShowSnackbar -> showSnackbar(resources.getString(effect.message))
+                is ProfileEditSideEffect.ShowSnackbar -> showSnackbar(effect.message.asString(resources))
             }
         }
     }
@@ -131,7 +131,7 @@ fun ProfileEditScreen(
                     label = stringResource(R.string.profile_edit_nickname_label),
                     placeholder = stringResource(R.string.profile_edit_nickname_placeholder),
                     isError = uiState.nicknameError != null,
-                    supportingText = uiState.nicknameError?.message(),
+                    supportingText = uiState.nicknameError?.asString(resources),
                 )
             }
 

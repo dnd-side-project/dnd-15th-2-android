@@ -7,7 +7,7 @@ import com.qello.domain.result.AppResult
 import com.qello.domain.result.asResult
 import com.qello.domain.validation.QuestionProposalError
 import com.qello.domain.validation.QuestionProposalValidator
-import com.qello.presentation.mapper.toMessageRes
+import com.qello.presentation.mapper.toUiMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -81,7 +81,7 @@ class QuestionSuggestComposeViewModel @Inject constructor(
 
                     is AppResult.Error -> {
                         isSubmitting.value = false
-                        _sideEffect.send(QuestionSuggestComposeSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(QuestionSuggestComposeSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }

@@ -38,6 +38,7 @@ import com.qello.presentation.designsystem.component.tab.QelloTabRow
 import com.qello.presentation.designsystem.component.text.QelloText
 import com.qello.presentation.designsystem.theme.QelloTheme
 import com.qello.presentation.model.ProposalStatusUi
+import com.qello.presentation.model.asString
 
 @Composable
 fun QuestionSuggestListRoute(
@@ -52,7 +53,7 @@ fun QuestionSuggestListRoute(
     LaunchedEffect(Unit) {
         viewModel.sideEffect.collect { effect ->
             when (effect) {
-                is QuestionSuggestListSideEffect.ShowSnackbar -> showSnackbar(resources.getString(effect.message))
+                is QuestionSuggestListSideEffect.ShowSnackbar -> showSnackbar(effect.message.asString(resources))
             }
         }
     }

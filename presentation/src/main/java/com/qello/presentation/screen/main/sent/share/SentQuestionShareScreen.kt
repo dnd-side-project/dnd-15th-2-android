@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalResources
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.qello.presentation.model.asString
 import com.qello.presentation.screen.main.share.QuestionShareScreen
 import com.qello.presentation.screen.main.share.QuestionShareSideEffect
 
@@ -26,7 +27,7 @@ fun SentQuestionShareScreen(
     LaunchedEffect(Unit) {
         viewModel.sideEffect.collect { effect ->
             when (effect) {
-                is QuestionShareSideEffect.ShowSnackbar -> showSnackbar(resources.getString(effect.message))
+                is QuestionShareSideEffect.ShowSnackbar -> showSnackbar(effect.message.asString(resources))
             }
         }
     }

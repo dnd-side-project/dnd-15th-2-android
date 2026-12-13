@@ -1,6 +1,7 @@
 package com.qello.presentation.mapper
 
 import java.time.Instant
+import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -37,6 +38,8 @@ internal fun String.toPostedAtLabel(): String =
 
 internal fun String.toDateLabel(): String =
     toInstantOrNull()?.atZone(ZoneId.systemDefault())?.toLocalDate()?.format(dateFormatter).orEmpty()
+
+internal fun LocalDate.toDateLabel(): String = format(dateFormatter)
 
 internal fun String.toDateTimeLabel(): String =
     toInstantOrNull()?.atZone(ZoneId.systemDefault())?.format(dateTimeFormatter).orEmpty()

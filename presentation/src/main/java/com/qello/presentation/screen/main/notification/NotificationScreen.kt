@@ -24,6 +24,7 @@ import com.qello.presentation.designsystem.theme.QelloStateColors
 import com.qello.presentation.designsystem.theme.QelloStateThemeColors
 import com.qello.presentation.designsystem.theme.QelloTheme
 import com.qello.presentation.model.NotificationItemUiModel
+import com.qello.presentation.model.asString
 import com.qello.presentation.screen.main.notification.component.NotificationFilterRow
 import com.qello.presentation.screen.main.notification.component.NotificationHeader
 import com.qello.presentation.screen.main.notification.component.NotificationListContent
@@ -48,7 +49,7 @@ fun NotificationRoute(
         viewModel.sideEffect.collect { effect ->
             when (effect) {
                 is NotificationSideEffect.ShowSnackbar -> launch {
-                    showSnackbar(resources.getString(effect.message))
+                    showSnackbar(effect.message.asString(resources))
                 }
 
                 is NotificationSideEffect.NavigateTo -> onNavigate(effect.destination)
