@@ -1,3 +1,6 @@
+version: dev-v1
+effectiveDate: 2026-12-10
+
 ## 제1조(목적)
 [약관 본문 — 법률 자문 후 입력]
 
