@@ -126,6 +126,13 @@
     <string name="terms_effective_date">시행일 %1$s</string>
     <string name="terms_detail_error">약관을 불러오지 못했어요.</string>
     <string name="terms_policy_title">약관 및 정책</string>
+    <string name="terms_agreement_title">켈로를 시작하기 전에\n약관에 동의해주세요</string>
+    <string name="terms_agreement_description">필수 약관에 모두 동의해야 가입할 수 있어요.</string>
+    <string name="terms_agreement_all">전체 동의하기</string>
+    <string name="terms_agreement_required">(필수)</string>
+    <string name="terms_agreement_age_over_14">만 14세 이상입니다</string>
+    <string name="terms_agreement_detail_description">%1$s 자세히 보기</string>
+    <string name="terms_agreement_submit">동의하고 가입하기</string>
 
     <!-- App Info -->
     <string name="app_info_version">버전 %1$s</string>
