@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.qello.domain.repository.ProfileRepository
 import com.qello.domain.result.AppResult
 import com.qello.domain.result.asResult
-import com.qello.presentation.mapper.toMessageRes
+import com.qello.presentation.mapper.toUiMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -49,7 +49,7 @@ class SettingViewModel @Inject constructor(
             .asResult()
             .onEach { result ->
                 if (result is AppResult.Error) {
-                    _sideEffect.send(SettingSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                    _sideEffect.send(SettingSideEffect.ShowSnackbar(result.error.toUiMessage()))
                 }
             }
             .launchIn(viewModelScope)

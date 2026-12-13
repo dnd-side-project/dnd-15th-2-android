@@ -40,6 +40,7 @@ import com.qello.presentation.designsystem.component.image.QelloCommentItem
 import com.qello.presentation.designsystem.component.loading.QelloLoadingOverlay
 import com.qello.presentation.designsystem.component.text.QelloText
 import com.qello.presentation.designsystem.theme.QelloTheme
+import com.qello.presentation.model.asString
 
 @Composable
 fun SentQuestionDetailScreen(
@@ -63,7 +64,7 @@ fun SentQuestionDetailScreen(
     LaunchedEffect(Unit) {
         viewModel.sideEffect.collect { effect ->
             when (effect) {
-                is SentQuestionDetailSideEffect.ShowSnackbar -> showSnackbar(resources.getString(effect.message))
+                is SentQuestionDetailSideEffect.ShowSnackbar -> showSnackbar(effect.message.asString(resources))
                 SentQuestionDetailSideEffect.ReportSubmitted -> showReportComplete = true
             }
         }

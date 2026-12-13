@@ -1,20 +1,15 @@
 package com.qello.presentation.mapper
 
-import androidx.annotation.StringRes
 import com.qello.domain.result.AppError
 import com.qello.presentation.R
+import com.qello.presentation.model.UiMessage
 
-@StringRes
-fun AppError.toMessageRes(): Int = when (this) {
-    is AppError.Network -> R.string.error_network
-    is AppError.InvalidResponse -> R.string.error_request_failed
-    is AppError.Server -> when (status) {
-        401 -> R.string.error_unauthorized
-        403 -> R.string.error_forbidden
-        404 -> R.string.error_not_found
-        429 -> R.string.error_too_many_requests
-        503 -> R.string.error_service_unavailable
-        in 500..599 -> R.string.error_server
-        else -> R.string.error_request_failed
-    }
+/** 서버가 보낸 메시지를 그대로 쓴다. 메시지가 없거나 서버 응답을 받지 못한 경우에만 앱 문구를 쓴다. */
+fun AppError.toUiMessage(): UiMessage = when (this) {
+    is AppError.Server -> message?.takeIf { it.isNotBlank() }?.let { UiMessage.Text(it) }
+        ?: UiMessage.Resource(R.string.error_request_failed)
+
+    is AppError.Network -> UiMessage.Resource(R.string.error_network)
+
+    is AppError.InvalidResponse -> UiMessage.Resource(R.string.error_request_failed)
 }

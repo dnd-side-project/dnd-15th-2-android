@@ -12,10 +12,11 @@ import com.qello.domain.repository.NotificationRepository
 import com.qello.domain.result.AppResult
 import com.qello.domain.result.asResult
 import com.qello.presentation.mapper.toDestination
-import com.qello.presentation.mapper.toMessageRes
+import com.qello.presentation.mapper.toUiMessage
 import com.qello.presentation.mapper.toUiModel
 import com.qello.presentation.mapper.toUnavailableMessageRes
 import com.qello.presentation.model.NotificationItemUiModel
+import com.qello.presentation.model.UiMessage
 import com.qello.presentation.screen.main.notification.permission.NotificationPermissionResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -131,7 +132,7 @@ class NotificationViewModel @Inject constructor(
 
                     is AppResult.Error -> {
                         _uiState.update { it.copy(isDismissing = false) }
-                        _sideEffect.send(NotificationSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(NotificationSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }
@@ -161,7 +162,7 @@ class NotificationViewModel @Inject constructor(
 
                     is AppResult.Error -> {
                         _uiState.update { it.copy(isCheckingTarget = false) }
-                        _sideEffect.send(NotificationSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(NotificationSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }
@@ -172,7 +173,7 @@ class NotificationViewModel @Inject constructor(
         val event = if (decision.navigable) {
             item.type.toDestination()?.let { NotificationSideEffect.NavigateTo(it) } ?: return
         } else {
-            NotificationSideEffect.ShowSnackbar(decision.reason.toUnavailableMessageRes())
+            NotificationSideEffect.ShowSnackbar(UiMessage.Resource(decision.reason.toUnavailableMessageRes()))
         }
         _sideEffect.send(event)
     }
@@ -222,7 +223,7 @@ class NotificationViewModel @Inject constructor(
                         updatePush {
                             it.copy(permissionGranted = permissionChecker.isNotificationEnabled(), isLoadFailed = true)
                         }
-                        _sideEffect.send(NotificationSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(NotificationSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }
@@ -244,7 +245,7 @@ class NotificationViewModel @Inject constructor(
 
                     is AppResult.Error -> {
                         updatePush { it.copy(isUpdating = false) }
-                        _sideEffect.send(NotificationSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(NotificationSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }

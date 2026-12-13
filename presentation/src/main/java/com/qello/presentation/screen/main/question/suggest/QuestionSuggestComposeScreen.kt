@@ -25,6 +25,7 @@ import com.qello.presentation.designsystem.component.button.QelloLargeButton
 import com.qello.presentation.designsystem.component.text.QelloText
 import com.qello.presentation.designsystem.component.text.QelloTextArea
 import com.qello.presentation.designsystem.theme.QelloTheme
+import com.qello.presentation.model.asString
 import com.qello.presentation.screen.main.question.component.QuestionStatusHeader
 
 @Composable
@@ -43,7 +44,7 @@ fun QuestionSuggestComposeScreen(
         viewModel.sideEffect.collect { effect ->
             when (effect) {
                 QuestionSuggestComposeSideEffect.NavigateToComplete -> currentOnSendComplete()
-                is QuestionSuggestComposeSideEffect.ShowSnackbar -> showSnackbar(resources.getString(effect.message))
+                is QuestionSuggestComposeSideEffect.ShowSnackbar -> showSnackbar(effect.message.asString(resources))
             }
         }
     }

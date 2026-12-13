@@ -1,9 +1,9 @@
 package com.qello.presentation.screen.main.notification
 
-import androidx.annotation.StringRes
+import com.qello.presentation.model.UiMessage
 
 sealed interface NotificationSideEffect {
-    data class ShowSnackbar(@StringRes val message: Int) : NotificationSideEffect
+    data class ShowSnackbar(val message: UiMessage) : NotificationSideEffect
 
     data class NavigateTo(val destination: NotificationDestination) : NotificationSideEffect
 

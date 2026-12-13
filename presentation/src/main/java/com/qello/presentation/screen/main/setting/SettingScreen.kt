@@ -20,6 +20,7 @@ import com.qello.presentation.designsystem.component.button.QelloBackButton
 import com.qello.presentation.designsystem.component.spacer.QelloSpacer
 import com.qello.presentation.designsystem.component.text.QelloText
 import com.qello.presentation.designsystem.theme.QelloTheme
+import com.qello.presentation.model.asString
 import com.qello.presentation.screen.main.setting.component.SettingCard
 import com.qello.presentation.screen.main.setting.component.SettingDivider
 import com.qello.presentation.screen.main.setting.component.SettingMenuRow
@@ -44,7 +45,7 @@ fun SettingScreen(
     LaunchedEffect(Unit) {
         viewModel.sideEffect.collect { effect ->
             when (effect) {
-                is SettingSideEffect.ShowSnackbar -> showSnackbar(resources.getString(effect.message))
+                is SettingSideEffect.ShowSnackbar -> showSnackbar(effect.message.asString(resources))
             }
         }
     }

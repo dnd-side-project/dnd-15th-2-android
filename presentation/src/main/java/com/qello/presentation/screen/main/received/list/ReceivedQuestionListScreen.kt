@@ -53,6 +53,7 @@ import com.qello.presentation.designsystem.component.text.QelloText
 import com.qello.presentation.designsystem.theme.QelloColorPalette
 import com.qello.presentation.designsystem.theme.QelloTheme
 import com.qello.presentation.model.InboxCardUiModel
+import com.qello.presentation.model.asString
 import kotlinx.coroutines.launch
 
 @Composable
@@ -77,7 +78,7 @@ fun ReceivedQuestionListScreen(
     LaunchedEffect(Unit) {
         viewModel.sideEffect.collect { effect ->
             when (effect) {
-                is ReceivedQuestionListSideEffect.ShowSnackbar -> showSnackbar(resources.getString(effect.message))
+                is ReceivedQuestionListSideEffect.ShowSnackbar -> showSnackbar(effect.message.asString(resources))
                 ReceivedQuestionListSideEffect.ReportSubmitted -> showReportComplete = true
 
                 is ReceivedQuestionListSideEffect.PostHidden -> {

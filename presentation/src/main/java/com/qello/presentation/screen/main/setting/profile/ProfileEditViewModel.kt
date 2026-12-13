@@ -9,10 +9,11 @@ import com.qello.domain.repository.ProfileRepository
 import com.qello.domain.result.AppError
 import com.qello.domain.result.AppResult
 import com.qello.domain.result.asResult
-import com.qello.domain.validation.NicknameError
 import com.qello.domain.validation.NicknameValidator
 import com.qello.presentation.R
-import com.qello.presentation.mapper.toMessageRes
+import com.qello.presentation.mapper.isNicknameError
+import com.qello.presentation.mapper.toUiMessage
+import com.qello.presentation.model.UiMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -40,7 +41,7 @@ class ProfileEditViewModel @Inject constructor(
 
     private val pickedImageUri = MutableStateFlow<String?>(null)
 
-    private val nicknameError = MutableStateFlow<NicknameError?>(null)
+    private val nicknameError = MutableStateFlow<UiMessage?>(null)
 
     private val isLoading = MutableStateFlow(false)
 
@@ -94,7 +95,7 @@ class ProfileEditViewModel @Inject constructor(
         val newNickname = state.nicknameInput.trim().takeIf { state.isNicknameChanged }
         newNickname?.let { nickname ->
             NicknameValidator.validate(nickname)?.let { error ->
-                nicknameError.value = error
+                nicknameError.value = error.toUiMessage()
                 return
             }
         }
@@ -105,7 +106,7 @@ class ProfileEditViewModel @Inject constructor(
             isLoading.value = false
 
             if (isSaved) {
-                _sideEffect.send(ProfileEditSideEffect.ShowSnackbar(R.string.profile_edit_success))
+                _sideEffect.send(ProfileEditSideEffect.ShowSnackbar(UiMessage.Resource(R.string.profile_edit_success)))
             }
         }
     }
@@ -122,7 +123,7 @@ class ProfileEditViewModel @Inject constructor(
 
                     is AppResult.Error -> {
                         isLoading.value = false
-                        _sideEffect.send(ProfileEditSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(ProfileEditSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }
@@ -149,7 +150,7 @@ class ProfileEditViewModel @Inject constructor(
             val mediaId = uploadedMediaId ?: run {
                 val mediaAsset = mediaRepository.uploadImage(imageUri)
                 if (!mediaAsset.isReady) {
-                    _sideEffect.send(ProfileEditSideEffect.ShowSnackbar(R.string.profile_edit_image_rejected))
+                    _sideEffect.send(ProfileEditSideEffect.ShowSnackbar(UiMessage.Resource(R.string.profile_edit_image_rejected)))
                     return false
                 }
                 mediaAsset.mediaId.also { uploadedMediaId = it }
@@ -162,25 +163,17 @@ class ProfileEditViewModel @Inject constructor(
             uploadedMediaId = null
             true
         } catch (error: AppError) {
-            _sideEffect.send(ProfileEditSideEffect.ShowSnackbar(error.toMessageRes()))
+            _sideEffect.send(ProfileEditSideEffect.ShowSnackbar(error.toUiMessage()))
             false
         }
     }
 
     private suspend fun handleNicknameError(error: AppError) {
-        if (error is AppError.Server) {
-            when (error.status) {
-                400 -> {
-                    nicknameError.value = NicknameError.INAPPROPRIATE
-                    return
-                }
-                409 -> {
-                    _sideEffect.send(ProfileEditSideEffect.ShowSnackbar(R.string.profile_edit_nickname_unavailable))
-                    return
-                }
-            }
+        if (error.isNicknameError()) {
+            nicknameError.value = error.toUiMessage()
+        } else {
+            _sideEffect.send(ProfileEditSideEffect.ShowSnackbar(error.toUiMessage()))
         }
-        _sideEffect.send(ProfileEditSideEffect.ShowSnackbar(error.toMessageRes()))
     }
 
     private companion object {

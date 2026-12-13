@@ -1,6 +1,6 @@
 package com.qello.presentation.screen.main.setting.profile
 
-import com.qello.domain.validation.NicknameError
+import com.qello.presentation.model.UiMessage
 
 data class ProfileEditUiState(
     val isProfileLoaded: Boolean = false,
@@ -8,7 +8,7 @@ data class ProfileEditUiState(
     val currentImageUrl: String? = null,
     val nicknameInput: String = "",
     val pickedImageUri: String? = null,
-    val nicknameError: NicknameError? = null,
+    val nicknameError: UiMessage? = null,
     val isLoading: Boolean = false,
 ) {
     val displayImage: String?

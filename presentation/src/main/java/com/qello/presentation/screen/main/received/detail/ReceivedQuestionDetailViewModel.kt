@@ -10,7 +10,7 @@ import com.qello.domain.repository.DirectionRepository
 import com.qello.domain.repository.InboxRepository
 import com.qello.domain.result.AppResult
 import com.qello.domain.result.asResult
-import com.qello.presentation.mapper.toMessageRes
+import com.qello.presentation.mapper.toUiMessage
 import com.qello.presentation.mapper.toUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -65,7 +65,7 @@ class ReceivedQuestionDetailViewModel @Inject constructor(
 
                     is AppResult.Error -> {
                         uiStateFlow.value = uiStateFlow.value.copy(isLoading = false)
-                        _sideEffect.send(ReceivedQuestionDetailSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(ReceivedQuestionDetailSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }
@@ -83,7 +83,7 @@ class ReceivedQuestionDetailViewModel @Inject constructor(
                     is AppResult.Success -> setAnswers(result.data)
 
                     is AppResult.Error -> {
-                        _sideEffect.send(ReceivedQuestionDetailSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(ReceivedQuestionDetailSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }
@@ -110,7 +110,7 @@ class ReceivedQuestionDetailViewModel @Inject constructor(
                     is AppResult.Success -> _sideEffect.send(ReceivedQuestionDetailSideEffect.AnswerSubmitted)
 
                     is AppResult.Error -> {
-                        _sideEffect.send(ReceivedQuestionDetailSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(ReceivedQuestionDetailSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }
@@ -130,7 +130,7 @@ class ReceivedQuestionDetailViewModel @Inject constructor(
                     is AppResult.Success -> _sideEffect.send(ReceivedQuestionDetailSideEffect.PostHidden)
 
                     is AppResult.Error -> {
-                        _sideEffect.send(ReceivedQuestionDetailSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(ReceivedQuestionDetailSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }
@@ -150,7 +150,7 @@ class ReceivedQuestionDetailViewModel @Inject constructor(
                     is AppResult.Success -> _sideEffect.send(ReceivedQuestionDetailSideEffect.HideUndone)
 
                     is AppResult.Error -> {
-                        _sideEffect.send(ReceivedQuestionDetailSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(ReceivedQuestionDetailSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }
@@ -171,7 +171,7 @@ class ReceivedQuestionDetailViewModel @Inject constructor(
                     is AppResult.Success -> _sideEffect.send(ReceivedQuestionDetailSideEffect.ReportSubmitted)
 
                     is AppResult.Error -> {
-                        _sideEffect.send(ReceivedQuestionDetailSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(ReceivedQuestionDetailSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }
@@ -191,7 +191,7 @@ class ReceivedQuestionDetailViewModel @Inject constructor(
                     is AppResult.Success -> _sideEffect.send(ReceivedQuestionDetailSideEffect.ReportSubmitted)
 
                     is AppResult.Error -> {
-                        _sideEffect.send(ReceivedQuestionDetailSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(ReceivedQuestionDetailSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }
@@ -221,7 +221,7 @@ class ReceivedQuestionDetailViewModel @Inject constructor(
 
                     is AppResult.Error -> {
                         updateCard(card)
-                        _sideEffect.send(ReceivedQuestionDetailSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(ReceivedQuestionDetailSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }
@@ -256,7 +256,7 @@ class ReceivedQuestionDetailViewModel @Inject constructor(
 
                     is AppResult.Error -> {
                         updateAnswer(answer)
-                        _sideEffect.send(ReceivedQuestionDetailSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(ReceivedQuestionDetailSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }

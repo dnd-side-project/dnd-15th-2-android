@@ -9,7 +9,7 @@ import com.qello.domain.repository.DirectionRepository
 import com.qello.domain.repository.InboxRepository
 import com.qello.domain.result.AppResult
 import com.qello.domain.result.asResult
-import com.qello.presentation.mapper.toMessageRes
+import com.qello.presentation.mapper.toUiMessage
 import com.qello.presentation.mapper.toUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
@@ -90,7 +90,7 @@ class ReceivedQuestionListViewModel @Inject constructor(
                     }
 
                     is AppResult.Error -> {
-                        _sideEffect.send(ReceivedQuestionListSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(ReceivedQuestionListSideEffect.ShowSnackbar(result.error.toUiMessage()))
                         load()
                     }
                 }
@@ -112,7 +112,7 @@ class ReceivedQuestionListViewModel @Inject constructor(
                     }
 
                     is AppResult.Error -> {
-                        _sideEffect.send(ReceivedQuestionListSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(ReceivedQuestionListSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }
@@ -132,7 +132,7 @@ class ReceivedQuestionListViewModel @Inject constructor(
                     is AppResult.Success -> _sideEffect.send(ReceivedQuestionListSideEffect.ReportSubmitted)
 
                     is AppResult.Error -> {
-                        _sideEffect.send(ReceivedQuestionListSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(ReceivedQuestionListSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }
@@ -157,7 +157,7 @@ class ReceivedQuestionListViewModel @Inject constructor(
 
                     is AppResult.Error -> {
                         isLoading.value = false
-                        _sideEffect.send(ReceivedQuestionListSideEffect.ShowSnackbar(result.error.toMessageRes()))
+                        _sideEffect.send(ReceivedQuestionListSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
             }
