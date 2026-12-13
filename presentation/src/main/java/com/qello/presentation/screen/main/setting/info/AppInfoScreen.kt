@@ -18,7 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -28,13 +27,9 @@ import com.qello.presentation.designsystem.component.text.QelloText
 import com.qello.presentation.designsystem.theme.QelloColorPalette
 import com.qello.presentation.designsystem.theme.QelloTheme
 import com.qello.presentation.screen.main.setting.component.SettingCard
-import com.qello.presentation.screen.main.setting.component.SettingDivider
 import com.qello.presentation.screen.main.setting.component.SettingMenuRow
 import com.qello.presentation.screen.main.setting.component.SettingSectionTitle
 import com.qello.presentation.screen.main.setting.component.SettingSubScreenHeader
-
-private const val MAPBOX_URL = "https://www.mapbox.com/about/maps/"
-private const val OPENSTREETMAP_URL = "https://www.openstreetmap.org/copyright"
 
 @Composable
 fun AppInfoScreen(
@@ -54,8 +49,6 @@ private fun AppInfoContent(
     onBack: () -> Unit,
     onNavigateToOpenSourceLicenses: () -> Unit,
 ) {
-    val uriHandler = LocalUriHandler.current
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -108,24 +101,6 @@ private fun AppInfoContent(
             }
 
             QelloSpacer(QelloTheme.spacing.spacing40)
-
-            SettingSectionTitle(text = stringResource(R.string.app_info_section_map))
-
-            SettingCard {
-                SettingMenuRow(
-                    label = stringResource(R.string.app_info_map_mapbox),
-                    onClick = { uriHandler.openUri(MAPBOX_URL) },
-                )
-
-                SettingDivider()
-
-                SettingMenuRow(
-                    label = stringResource(R.string.app_info_map_openstreetmap),
-                    onClick = { uriHandler.openUri(OPENSTREETMAP_URL) },
-                )
-            }
-
-            QelloSpacer(QelloTheme.spacing.spacing24)
 
             SettingSectionTitle(text = stringResource(R.string.app_info_section_open_source))
 

@@ -126,9 +126,6 @@
 
     <!-- App Info -->
     <string name="app_info_version">버전 %1$s</string>
-    <string name="app_info_section_map">지도 정보</string>
-    <string name="app_info_map_mapbox">© Mapbox</string>
-    <string name="app_info_map_openstreetmap">© OpenStreetMap contributors</string>
     <string name="app_info_section_open_source">오픈소스</string>
     <string name="app_info_company_name">회사명</string>
     <string name="app_info_copyright">© %1$s. All rights reserved.</string>
