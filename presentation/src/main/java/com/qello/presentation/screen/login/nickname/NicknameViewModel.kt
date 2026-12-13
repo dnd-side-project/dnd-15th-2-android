@@ -10,6 +10,7 @@ import com.qello.domain.result.AppError
 import com.qello.domain.validation.NicknameError
 import com.qello.domain.validation.NicknameValidator
 import com.qello.presentation.mapper.toMessageRes
+import com.qello.presentation.model.AgreementItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
@@ -38,17 +40,22 @@ class NicknameViewModel @Inject constructor(
 
     private val isSubmitting = MutableStateFlow(false)
 
+    private val termsSheet = MutableStateFlow(TermsSheetState())
+
     val uiState: StateFlow<NicknameUiState> = combine(
         nickname,
         profileImageUri,
         nicknameError,
-        isSubmitting
-    ) { nickname, profileImageUri, nicknameError, isSubmitting ->
+        isSubmitting,
+        termsSheet,
+    ) { nickname, profileImageUri, nicknameError, isSubmitting, termsSheet ->
         NicknameUiState(
             nickname = nickname,
             profileImageUri = profileImageUri,
             nicknameError = nicknameError,
             isSubmitting = isSubmitting,
+            isTermsSheetVisible = termsSheet.isVisible,
+            agreedItems = termsSheet.agreedItems,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -76,6 +83,35 @@ class NicknameViewModel @Inject constructor(
             return
         }
 
+        termsSheet.update { it.copy(isVisible = true) }
+    }
+
+    fun onAgreementToggle(item: AgreementItem) {
+        termsSheet.update { sheet ->
+            val agreedItems = if (item in sheet.agreedItems) sheet.agreedItems - item else sheet.agreedItems + item
+            sheet.copy(agreedItems = agreedItems)
+        }
+    }
+
+    fun onAgreementToggleAll() {
+        termsSheet.update { sheet ->
+            sheet.copy(agreedItems = if (sheet.isAllAgreed) emptySet() else AgreementItem.entries.toSet())
+        }
+    }
+
+    /** 시트만 닫고 체크는 남겨 둔다. */
+    fun onTermsSheetDismiss() {
+        termsSheet.update { it.copy(isVisible = false) }
+    }
+
+    fun onAgreeAndSignUpClick() {
+        if (!termsSheet.value.isAllAgreed || isSubmitting.value) return
+
+        termsSheet.update { it.copy(isVisible = false) }
+        signUp(nickname.value.trim())
+    }
+
+    private fun signUp(trimmedNickname: String) {
         viewModelScope.launch {
             isSubmitting.value = true
 
@@ -128,6 +164,13 @@ class NicknameViewModel @Inject constructor(
             400 -> NicknameError.INAPPROPRIATE
             else -> null
         }
+    }
+
+    private data class TermsSheetState(
+        val isVisible: Boolean = false,
+        val agreedItems: Set<AgreementItem> = emptySet(),
+    ) {
+        val isAllAgreed: Boolean get() = agreedItems.containsAll(AgreementItem.entries)
     }
 
     private companion object {
