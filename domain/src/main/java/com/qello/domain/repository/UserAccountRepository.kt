@@ -10,6 +10,7 @@ interface UserAccountRepository {
     suspend fun createAccount(
         nickname: String,
         agreements: List<TermsAgreement>,
+        ageOver14Confirmed: Boolean,
     )
 
     suspend fun isRegistered(): Boolean

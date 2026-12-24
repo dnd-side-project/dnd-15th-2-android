@@ -12,4 +12,5 @@ data class RegisterDeviceRequest(
     val coarseRegionCode: String,
     val locale: String,
     val agreements: List<TermsAgreementRequest>,
+    val ageOver14Confirmed: Boolean,
 )
