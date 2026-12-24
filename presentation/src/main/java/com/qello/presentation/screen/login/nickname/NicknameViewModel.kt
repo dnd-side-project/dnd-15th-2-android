@@ -113,6 +113,7 @@ class NicknameViewModel @Inject constructor(
     }
 
     fun onAgreeAndSignUpClick() {
+        val agreedItems = termsSheet.value.agreedItems
         if (!termsSheet.value.isAllAgreed || isSubmitting.value) return
 
         termsSheet.update { it.copy(isVisible = false) }
@@ -123,7 +124,11 @@ class NicknameViewModel @Inject constructor(
                 when (result) {
                     is AppResult.Loading -> isSubmitting.value = true
 
-                    is AppResult.Success -> signUp(nickname.value.trim(), result.data)
+                    is AppResult.Success -> signUp(
+                        trimmedNickname = nickname.value.trim(),
+                        agreements = result.data,
+                        ageOver14Confirmed = AgreementItem.AGE_OVER_14 in agreedItems,
+                    )
 
                     is AppResult.Error -> {
                         isSubmitting.value = false
@@ -134,12 +139,16 @@ class NicknameViewModel @Inject constructor(
             .launchIn(viewModelScope)
     }
 
-    private fun signUp(trimmedNickname: String, agreements: List<TermsAgreement>) {
+    private fun signUp(
+        trimmedNickname: String,
+        agreements: List<TermsAgreement>,
+        ageOver14Confirmed: Boolean,
+    ) {
         viewModelScope.launch {
             isSubmitting.value = true
 
             val isRegistered = try {
-                userAccountRepository.createAccount(trimmedNickname, agreements)
+                userAccountRepository.createAccount(trimmedNickname, agreements, ageOver14Confirmed)
                 true
             } catch (error: AppError) {
                 handleSignUpError(error)
