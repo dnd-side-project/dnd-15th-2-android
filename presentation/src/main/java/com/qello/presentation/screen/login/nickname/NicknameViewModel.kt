@@ -164,16 +164,23 @@ class NicknameViewModel @Inject constructor(
         if (!sheet.canSubmit || isSubmitting.value) return
 
         termsSheet.update { it.copy(isVisible = false, isTermsUpdated = false) }
-        signUp(nickname.value.trim(), sheet.agreements)
+        signUp(
+            trimmedNickname = nickname.value.trim(),
+            agreements = sheet.agreements,
+            ageOver14Confirmed = AgreementItem.AGE_OVER_14 in sheet.agreedItems,
+        )
     }
 
-    private fun signUp(trimmedNickname: String, agreements: List<TermsAgreement>) {
+    private fun signUp(
+        trimmedNickname: String,
+        agreements: List<TermsAgreement>,
+        ageOver14Confirmed: Boolean,
+    ) {
         isSubmitting.value = true
 
         viewModelScope.launch {
-
             val isRegistered = try {
-                userAccountRepository.createAccount(trimmedNickname, agreements)
+                userAccountRepository.createAccount(trimmedNickname, agreements, ageOver14Confirmed)
                 true
             } catch (error: AppError) {
                 handleSignUpError(error)

@@ -58,7 +58,7 @@ class NicknameViewModelTest {
             assertEquals(NicknameSideEffect.NavigateToWelcome(NICKNAME), awaitItem())
         }
 
-        coVerify(exactly = 1) { userAccountRepository.createAccount(NICKNAME, agreementsOf("v1")) }
+        coVerify(exactly = 1) { userAccountRepository.createAccount(NICKNAME, agreementsOf("v1"), true) }
     }
 
     @Test
@@ -71,14 +71,14 @@ class NicknameViewModelTest {
         viewModel.onAgreeAndSignUpClick()
 
         assertEquals(TermsUiState.Error, viewModel.uiState.value.terms)
-        coVerify(exactly = 0) { userAccountRepository.createAccount(any(), any()) }
+        coVerify(exactly = 0) { userAccountRepository.createAccount(any(), any(), any()) }
 
         termsRepository.error = null
         viewModel.onTermsRetryClick()
         viewModel.onAgreementToggleAll()
         viewModel.onAgreeAndSignUpClick()
 
-        coVerify(exactly = 1) { userAccountRepository.createAccount(NICKNAME, agreementsOf("v1")) }
+        coVerify(exactly = 1) { userAccountRepository.createAccount(NICKNAME, agreementsOf("v1"), true) }
     }
 
     @Test
@@ -93,7 +93,7 @@ class NicknameViewModelTest {
 
     @Test
     fun `가입 중 약관이 바뀌면 체크를 풀고 새 약관으로 다시 동의받는다`() = runTest {
-        coEvery { userAccountRepository.createAccount(NICKNAME, agreementsOf("v1")) } throws
+        coEvery { userAccountRepository.createAccount(NICKNAME, agreementsOf("v1"), true) } throws
             AppError.Server(status = 400, code = "AUT-APP-014", field = null, reason = null, message = null)
         val viewModel = createViewModel()
         viewModel.onSignUpClick()
@@ -113,7 +113,7 @@ class NicknameViewModelTest {
         viewModel.onAgreementToggleAll()
         viewModel.onAgreeAndSignUpClick()
 
-        coVerify(exactly = 1) { userAccountRepository.createAccount(NICKNAME, agreementsOf("v2")) }
+        coVerify(exactly = 1) { userAccountRepository.createAccount(NICKNAME, agreementsOf("v2"), true) }
         assertFalse(viewModel.uiState.value.isTermsUpdated)
     }
 

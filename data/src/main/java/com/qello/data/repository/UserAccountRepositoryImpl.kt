@@ -19,7 +19,11 @@ class UserAccountRepositoryImpl @Inject constructor(
 
     override val userAccount: Flow<UserAccount> = userPreferencesDataSource.userAccount
 
-    override suspend fun createAccount(nickname: String, agreements: List<TermsAgreement>) {
+    override suspend fun createAccount(
+        nickname: String,
+        agreements: List<TermsAgreement>,
+        ageOver14Confirmed: Boolean,
+    ) {
         val installationId = userPreferencesDataSource.getOrCreateInstallationId()
         val response = authDataSource.registerDevice(
             RegisterDeviceRequest(
@@ -31,6 +35,7 @@ class UserAccountRepositoryImpl @Inject constructor(
                 coarseRegionCode = "KR-11",
                 locale = "ko_KR",
                 agreements = agreements.map { it.toRequest() },
+                ageOver14Confirmed = ageOver14Confirmed,
             ),
         )
 
