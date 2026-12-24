@@ -2,7 +2,6 @@ package com.qello.presentation.navigation.main
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import com.qello.presentation.navigation.AppNavKey
 import com.qello.presentation.navigation.Navigator
 import com.qello.presentation.screen.main.MainScreen
 import com.qello.presentation.screen.main.notification.NotificationDestination
@@ -209,7 +208,6 @@ fun EntryProviderScope<NavKey>.mainEntries(
     entry<MainNavKey.TermsPolicy> {
         TermsPolicyScreen(
             onBack = { navigator.goBack() },
-            onTermsClick = { type -> navigator.navigate(AppNavKey.TermsDetail(type)) },
         )
     }
 

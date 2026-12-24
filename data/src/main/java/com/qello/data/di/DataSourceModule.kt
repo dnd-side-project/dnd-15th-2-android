@@ -1,5 +1,6 @@
 package com.qello.data.di
 
+import com.qello.data.remote.datasource.AppDataSource
 import com.qello.data.remote.datasource.AuthDataSource
 import com.qello.data.remote.datasource.DirectionDataSource
 import com.qello.data.remote.datasource.InboxDataSource
@@ -10,6 +11,7 @@ import com.qello.data.remote.datasource.PushDeviceDataSource
 import com.qello.data.remote.datasource.QuestionDataSource
 import com.qello.data.remote.datasource.ReportDataSource
 import com.qello.data.remote.datasource.SentPostDataSource
+import com.qello.data.remote.datasource.impl.AppDataSourceImpl
 import com.qello.data.remote.datasource.impl.AuthDataSourceImpl
 import com.qello.data.remote.datasource.impl.DirectionDataSourceImpl
 import com.qello.data.remote.datasource.impl.InboxDataSourceImpl
@@ -28,6 +30,11 @@ import dagger.hilt.components.SingletonComponent
 @Module
 @InstallIn(SingletonComponent::class)
 interface DataSourceModule {
+
+    @Binds
+    fun bindsAppDataSource(
+        impl: AppDataSourceImpl,
+    ): AppDataSource
 
     @Binds
     fun bindsAuthDataSource(

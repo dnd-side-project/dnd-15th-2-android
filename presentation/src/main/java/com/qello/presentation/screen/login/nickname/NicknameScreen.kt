@@ -13,11 +13,11 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
-import com.qello.domain.model.TermsType
 import com.qello.presentation.R
 import com.qello.presentation.common.rememberSinglePhotoPicker
 import com.qello.presentation.designsystem.component.bottomsheet.QelloBottomSheet
@@ -35,7 +35,6 @@ import com.qello.presentation.screen.terms.component.TermsAgreementContent
 fun NicknameScreen(
     onBackClick: () -> Unit,
     onNavigateToWelcome: (nickname: String) -> Unit,
-    onNavigateToTermsDetail: (TermsType) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: NicknameViewModel = hiltViewModel(),
     showSnackbar: suspend (message: String) -> Unit,
@@ -45,6 +44,7 @@ fun NicknameScreen(
     val currentOnNavigateToWelcome by rememberUpdatedState(onNavigateToWelcome)
 
     val resources = LocalResources.current
+    val uriHandler = LocalUriHandler.current
 
     val photoPicker = rememberSinglePhotoPicker(
         onPhotoPicked = viewModel::onProfileImagePicked,
@@ -105,10 +105,13 @@ fun NicknameScreen(
     if (uiState.isTermsSheetVisible) {
         QelloBottomSheet(onDismissRequest = viewModel::onTermsSheetDismiss) { hideSheet ->
             TermsAgreementContent(
+                terms = uiState.terms,
                 agreedItems = uiState.agreedItems,
+                isTermsUpdated = uiState.isTermsUpdated,
                 onToggle = viewModel::onAgreementToggle,
                 onToggleAll = viewModel::onAgreementToggleAll,
-                onDetailClick = { type -> hideSheet { onNavigateToTermsDetail(type) } },
+                onDetailClick = uriHandler::openUri,
+                onRetryClick = viewModel::onTermsRetryClick,
                 onAgreeClick = {
                     hideSheet {
                         viewModel.onTermsSheetDismiss()

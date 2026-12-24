@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
@@ -23,7 +24,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.dropUnlessResumed
-import com.qello.domain.model.TermsType
+import com.qello.domain.model.Terms
 import com.qello.presentation.R
 import com.qello.presentation.designsystem.component.button.QelloLargeButton
 import com.qello.presentation.designsystem.component.selection.QelloCheckBox
@@ -33,18 +34,25 @@ import com.qello.presentation.designsystem.theme.QelloColorPalette
 import com.qello.presentation.designsystem.theme.QelloTheme
 import com.qello.presentation.mapper.toTitleRes
 import com.qello.presentation.model.AgreementItem
+import com.qello.presentation.screen.terms.TermsUiState
 
 /**
  * 약관 동의 바텀시트 안에 들어가는 내용. 체크 상태는 호출하는 쪽에서 관리한다.
  *
- * [AgreementItem]은 모두 필수라서, 전부 체크해야 [onAgreeClick] 버튼이 활성화된다.
+ * 약관을 조회한 뒤에만 항목을 보여준다. [AgreementItem]은 모두 필수라서, 전부 체크해야 [onAgreeClick] 버튼이 활성화된다.
+ *
+ * @param isTermsUpdated 가입하는 사이에 약관이 바뀌어 다시 동의받는 중이면 true
+ * @param onDetailClick 약관 본문 주소를 연다. 주소가 없는 약관에는 상세 버튼이 없다.
  */
 @Composable
 fun TermsAgreementContent(
+    terms: TermsUiState,
     agreedItems: Set<AgreementItem>,
+    isTermsUpdated: Boolean,
     onToggle: (AgreementItem) -> Unit,
     onToggleAll: () -> Unit,
-    onDetailClick: (TermsType) -> Unit,
+    onDetailClick: (url: String) -> Unit,
+    onRetryClick: () -> Unit,
     onAgreeClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -60,32 +68,64 @@ fun TermsAgreementContent(
         QelloSpacer(QelloTheme.spacing.spacing8)
 
         QelloText(
-            text = stringResource(R.string.terms_agreement_description),
+            text = stringResource(
+                if (isTermsUpdated) R.string.terms_agreement_updated else R.string.terms_agreement_description,
+            ),
             style = QelloTheme.typography.caption2,
             color = QelloTheme.colors.label.assistive,
         )
 
         QelloSpacer(QelloTheme.spacing.spacing24)
 
-        AgreeAllCard(checked = isAllAgreed, onToggle = onToggleAll)
-
-        QelloSpacer(QelloTheme.spacing.spacing8)
-
-        AgreementItem.entries.forEach { item ->
-            AgreementRow(
-                title = stringResource(item.toTitleRes()),
-                checked = item in agreedItems,
-                onToggle = { onToggle(item) },
-                onDetailClick = item.termsType?.let { type -> { onDetailClick(type) } },
+        when (terms) {
+            TermsUiState.Loading -> CircularProgressIndicator(
+                color = QelloTheme.colors.label.assistive,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
             )
+
+            is TermsUiState.Success -> AgreementItems(
+                terms = terms.terms,
+                agreedItems = agreedItems,
+                isAllAgreed = isAllAgreed,
+                onToggle = onToggle,
+                onToggleAll = onToggleAll,
+                onDetailClick = onDetailClick,
+            )
+
+            TermsUiState.Error -> TermsLoadError(onRetry = onRetryClick)
         }
 
         QelloSpacer(QelloTheme.spacing.spacing20)
 
         QelloLargeButton(
             text = stringResource(R.string.terms_agreement_submit),
-            enabled = isAllAgreed,
+            enabled = isAllAgreed && terms is TermsUiState.Success,
             onClick = onAgreeClick,
+        )
+    }
+}
+
+@Composable
+private fun AgreementItems(
+    terms: List<Terms>,
+    agreedItems: Set<AgreementItem>,
+    isAllAgreed: Boolean,
+    onToggle: (AgreementItem) -> Unit,
+    onToggleAll: () -> Unit,
+    onDetailClick: (url: String) -> Unit,
+) {
+    AgreeAllCard(checked = isAllAgreed, onToggle = onToggleAll)
+
+    QelloSpacer(QelloTheme.spacing.spacing8)
+
+    AgreementItem.entries.forEach { item ->
+        val url = terms.find { it.type == item.termsType }?.url
+
+        AgreementRow(
+            title = stringResource(item.toTitleRes()),
+            checked = item in agreedItems,
+            onToggle = { onToggle(item) },
+            onDetailClick = url?.let { { onDetailClick(it) } },
         )
     }
 }
