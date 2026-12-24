@@ -3,14 +3,12 @@ package com.qello.presentation.screen.login.nickname
 import androidx.lifecycle.SavedStateHandle
 import com.qello.domain.model.TermsAgreement
 import com.qello.domain.model.TermsType
-import com.qello.domain.repository.TermsRepository
 import com.qello.domain.repository.UserAccountRepository
 import com.qello.presentation.model.AgreementItem
+import com.qello.presentation.screen.terms.FakeTermsRepository
 import com.qello.presentation.testing.MainDispatcherRule
 import io.mockk.coVerify
-import io.mockk.every
 import io.mockk.mockk
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
@@ -20,9 +18,7 @@ class NicknameAgeConfirmationTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val userAccountRepository = mockk<UserAccountRepository>(relaxUnitFun = true)
-    private val termsRepository = mockk<TermsRepository> {
-        every { getAgreements() } returns flowOf(AGREEMENTS)
-    }
+    private val termsRepository = FakeTermsRepository()
 
     private fun createViewModel() = NicknameViewModel(
         savedStateHandle = SavedStateHandle(),

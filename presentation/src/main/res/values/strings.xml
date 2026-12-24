@@ -114,10 +114,12 @@
     <string name="terms_title_privacy">개인정보 처리방침</string>
     <string name="terms_title_location">위치기반서비스 이용약관</string>
     <string name="terms_effective_date">시행일 %1$s</string>
-    <string name="terms_detail_error">약관을 불러오지 못했어요.</string>
+    <string name="terms_load_error">약관을 불러오지 못했어요.</string>
+    <string name="terms_load_retry">다시 시도</string>
     <string name="terms_policy_title">약관 및 정책</string>
     <string name="terms_agreement_title">켈로를 시작하기 전에\n약관에 동의해주세요</string>
     <string name="terms_agreement_description">필수 약관에 모두 동의해야 가입할 수 있어요.</string>
+    <string name="terms_agreement_updated">약관이 변경되었어요. 내용을 확인하고 다시 동의해주세요.</string>
     <string name="terms_agreement_all">전체 동의하기</string>
     <string name="terms_agreement_required">(필수)</string>
     <string name="terms_agreement_age_over_14">만 14세 이상입니다</string>

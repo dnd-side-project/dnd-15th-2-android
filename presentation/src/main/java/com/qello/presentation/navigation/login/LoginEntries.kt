@@ -2,7 +2,6 @@ package com.qello.presentation.navigation.login
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import com.qello.presentation.navigation.AppNavKey
 import com.qello.presentation.navigation.Navigator
 import com.qello.presentation.navigation.main.MainNavKey
 import com.qello.presentation.screen.login.LoginScreen
@@ -25,7 +24,6 @@ fun EntryProviderScope<NavKey>.loginEntries(
             onNavigateToWelcome = { nickname ->
                 navigator.replaceCurrentStack(LoginNavKey.Welcome(nickname))
             },
-            onNavigateToTermsDetail = { type -> navigator.navigate(AppNavKey.TermsDetail(type)) },
             showSnackbar = showSnackbar,
         )
     }

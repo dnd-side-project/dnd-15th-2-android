@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.qello.domain.model.TermsAgreement
+import com.qello.domain.model.TermsType
 import com.qello.domain.repository.MediaRepository
 import com.qello.domain.repository.ProfileRepository
 import com.qello.domain.repository.TermsRepository
@@ -13,10 +14,13 @@ import com.qello.domain.result.AppResult
 import com.qello.domain.result.asResult
 import com.qello.domain.validation.NicknameValidator
 import com.qello.presentation.mapper.isNicknameError
+import com.qello.presentation.mapper.isTermsVersionMismatch
 import com.qello.presentation.mapper.toUiMessage
 import com.qello.presentation.model.AgreementItem
 import com.qello.presentation.model.UiMessage
+import com.qello.presentation.screen.terms.TermsUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -50,6 +54,8 @@ class NicknameViewModel @Inject constructor(
 
     private val termsSheet = MutableStateFlow(TermsSheetState())
 
+    private var termsJob: Job? = null
+
     val uiState: StateFlow<NicknameUiState> = combine(
         nickname,
         profileImageUri,
@@ -63,7 +69,9 @@ class NicknameViewModel @Inject constructor(
             nicknameError = nicknameError,
             isSubmitting = isSubmitting,
             isTermsSheetVisible = termsSheet.isVisible,
+            terms = termsSheet.terms,
             agreedItems = termsSheet.agreedItems,
+            isTermsUpdated = termsSheet.isTermsUpdated,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -91,7 +99,46 @@ class NicknameViewModel @Inject constructor(
             return
         }
 
+        openTermsSheet()
+    }
+
+    fun onTermsRetryClick() = loadTerms()
+
+    private fun openTermsSheet() {
         termsSheet.update { it.copy(isVisible = true) }
+        loadTerms()
+    }
+
+    /** 약관을 조회한다. 전에 보여준 약관과 달라졌으면 체크를 해제해 바뀐 약관에 다시 동의받는다. */
+    private fun loadTerms() {
+        termsJob?.cancel()
+        termsJob = termsRepository.getCurrentTerms()
+            .asResult()
+            .onEach { result ->
+                termsSheet.update { sheet ->
+                    when (result) {
+                        AppResult.Loading -> sheet.copy(terms = TermsUiState.Loading)
+
+                        is AppResult.Success -> {
+                            val terms = result.data
+                            // 하나라도 시행 중이 아니면 서버가 가입을 받지 않는다.
+                            if (terms.map { it.type }.containsAll(TermsType.entries)) {
+                                val agreements = terms.map { TermsAgreement(it.type, it.version) }
+                                sheet.copy(
+                                    terms = TermsUiState.Success(terms),
+                                    agreements = agreements,
+                                    agreedItems = if (agreements == sheet.agreements) sheet.agreedItems else emptySet(),
+                                )
+                            } else {
+                                sheet.copy(terms = TermsUiState.Error)
+                            }
+                        }
+
+                        is AppResult.Error -> sheet.copy(terms = TermsUiState.Error)
+                    }
+                }
+            }
+            .launchIn(viewModelScope)
     }
 
     fun onAgreementToggle(item: AgreementItem) {
@@ -113,30 +160,15 @@ class NicknameViewModel @Inject constructor(
     }
 
     fun onAgreeAndSignUpClick() {
-        val agreedItems = termsSheet.value.agreedItems
-        if (!termsSheet.value.isAllAgreed || isSubmitting.value) return
+        val sheet = termsSheet.value
+        if (!sheet.canSubmit || isSubmitting.value) return
 
-        termsSheet.update { it.copy(isVisible = false) }
-
-        termsRepository.getAgreements()
-            .asResult()
-            .onEach { result ->
-                when (result) {
-                    is AppResult.Loading -> isSubmitting.value = true
-
-                    is AppResult.Success -> signUp(
-                        trimmedNickname = nickname.value.trim(),
-                        agreements = result.data,
-                        ageOver14Confirmed = AgreementItem.AGE_OVER_14 in agreedItems,
-                    )
-
-                    is AppResult.Error -> {
-                        isSubmitting.value = false
-                        _sideEffect.send(NicknameSideEffect.ShowSnackbar(result.error.toUiMessage()))
-                    }
-                }
-            }
-            .launchIn(viewModelScope)
+        termsSheet.update { it.copy(isVisible = false, isTermsUpdated = false) }
+        signUp(
+            trimmedNickname = nickname.value.trim(),
+            agreements = sheet.agreements,
+            ageOver14Confirmed = AgreementItem.AGE_OVER_14 in sheet.agreedItems,
+        )
     }
 
     private fun signUp(
@@ -144,9 +176,9 @@ class NicknameViewModel @Inject constructor(
         agreements: List<TermsAgreement>,
         ageOver14Confirmed: Boolean,
     ) {
-        viewModelScope.launch {
-            isSubmitting.value = true
+        isSubmitting.value = true
 
+        viewModelScope.launch {
             val isRegistered = try {
                 userAccountRepository.createAccount(trimmedNickname, agreements, ageOver14Confirmed)
                 true
@@ -183,6 +215,9 @@ class NicknameViewModel @Inject constructor(
     private suspend fun handleSignUpError(error: AppError) {
         if (error.isNicknameError()) {
             nicknameError.value = error.toUiMessage()
+        } else if (error.isTermsVersionMismatch()) {
+            termsSheet.update { it.copy(agreedItems = emptySet(), isTermsUpdated = true) }
+            openTermsSheet()
         } else {
             _sideEffect.send(NicknameSideEffect.ShowSnackbar(error.toUiMessage()))
         }
@@ -190,9 +225,15 @@ class NicknameViewModel @Inject constructor(
 
     private data class TermsSheetState(
         val isVisible: Boolean = false,
+        val terms: TermsUiState = TermsUiState.Loading,
+        /** 마지막으로 화면에 보여준 약관의 버전. 가입 요청에 그대로 보낸다. */
+        val agreements: List<TermsAgreement> = emptyList(),
         val agreedItems: Set<AgreementItem> = emptySet(),
+        val isTermsUpdated: Boolean = false,
     ) {
         val isAllAgreed: Boolean get() = agreedItems.containsAll(AgreementItem.entries)
+
+        val canSubmit: Boolean get() = isAllAgreed && terms is TermsUiState.Success
     }
 
     private companion object {
