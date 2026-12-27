@@ -19,6 +19,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import com.qello.presentation.R
+import com.qello.presentation.common.openUriOrLog
 import com.qello.presentation.common.rememberSinglePhotoPicker
 import com.qello.presentation.designsystem.component.bottomsheet.QelloBottomSheet
 import com.qello.presentation.designsystem.component.button.QelloBackButton
@@ -110,7 +111,7 @@ fun NicknameScreen(
                 isTermsUpdated = uiState.isTermsUpdated,
                 onToggle = viewModel::onAgreementToggle,
                 onToggleAll = viewModel::onAgreementToggleAll,
-                onDetailClick = uriHandler::openUri,
+                onDetailClick = uriHandler::openUriOrLog,
                 onRetryClick = viewModel::onTermsRetryClick,
                 onAgreeClick = {
                     hideSheet {

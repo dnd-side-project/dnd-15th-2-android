@@ -103,7 +103,8 @@ object NetworkModule {
                 }
 
                 sendWithoutRequest { request ->
-                    !request.url.encodedPath.contains("/auth/")
+                    val path = request.url.encodedPath
+                    !path.contains("/auth/") && !path.endsWith("/app/bootstrap")
                 }
             }
         }

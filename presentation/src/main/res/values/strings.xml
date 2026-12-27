@@ -232,4 +232,18 @@
     <string name="push_unknown_title">Qello</string>
     <string name="push_unknown_body">새 알림이 도착했어요.</string>
     <string name="push_unknown_body_grouped">새 알림 %1$d개가 도착했어요.</string>
+
+    <!-- Splash -->
+    <string name="splash_update_required_title">업데이트가 필요해요</string>
+    <string name="splash_update_required_description">최신 버전으로 업데이트해야\nQello를 계속 이용할 수 있어요.</string>
+    <string name="splash_update_recommended_title">새로운 버전이 나왔어요</string>
+    <string name="splash_update_recommended_description">업데이트하고\n더 좋아진 Qello를 만나보세요.</string>
+    <string name="splash_update_exit">종료</string>
+    <string name="splash_update_later">나중에</string>
+    <string name="splash_update_confirm">업데이트</string>
+    <string name="splash_update_current_version">현재 버전</string>
+    <string name="splash_update_latest_version">최신 버전</string>
+    <string name="splash_notice_hide">다시 보지 않기</string>
+    <string name="splash_notice_close">닫기</string>
+    <string name="splash_notice_detail">자세히 보기</string>
 </resources>

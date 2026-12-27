@@ -1,5 +1,6 @@
 package com.qello.presentation.screen.splash
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -7,12 +8,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.qello.presentation.R
+import com.qello.presentation.common.openUriOrLog
 import com.qello.presentation.designsystem.theme.QelloTheme
+import com.qello.presentation.screen.splash.component.AppUpdateDialog
+import com.qello.presentation.screen.splash.component.NoticeDialog
 
 @Composable
 fun SplashScreen(
@@ -21,6 +29,9 @@ fun SplashScreen(
     modifier: Modifier = Modifier,
     viewModel: SplashViewModel = hiltViewModel(),
 ) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val uriHandler = LocalUriHandler.current
+    val activity = LocalActivity.current
 
     LaunchedEffect(Unit) {
         viewModel.sideEffect.collect { sideEffect ->
@@ -42,5 +53,26 @@ fun SplashScreen(
             painter = painterResource(R.drawable.img_logo),
             contentDescription = null,
         )
+    }
+
+    when (val state = uiState) {
+        SplashUiState.Loading -> Unit
+
+        is SplashUiState.Update -> AppUpdateDialog(
+            update = state.update,
+            onUpdateClick = { uriHandler.openUriOrLog(state.update.storeUrl) },
+            onDismissClick = {
+                if (state.update.isRequired) activity?.finish() else viewModel.onUpdateLaterClick()
+            },
+        )
+
+        is SplashUiState.NoticePopup -> key(state.notice.id) {
+            NoticeDialog(
+                notice = state.notice,
+                onLinkClick = { state.notice.linkUrl?.let(uriHandler::openUriOrLog) },
+                onHideClick = { viewModel.onNoticeHideClick(state.notice.id) },
+                onCloseClick = { viewModel.onNoticeCloseClick(state.notice.id) },
+            )
+        }
     }
 }

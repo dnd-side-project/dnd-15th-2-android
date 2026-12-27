@@ -18,6 +18,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.qello.domain.model.OpenSourceLibrary
 import com.qello.presentation.R
+import com.qello.presentation.common.openUriOrLog
 import com.qello.presentation.designsystem.component.spacer.QelloSpacer
 import com.qello.presentation.designsystem.component.text.QelloText
 import com.qello.presentation.designsystem.theme.QelloTheme
@@ -90,7 +91,7 @@ private fun LibraryList(libraries: List<OpenSourceLibrary>) {
             SettingLinkRow(
                 label = library.name,
                 caption = library.licenseName,
-                onClick = library.url?.let { url -> { uriHandler.openUri(url) } },
+                onClick = library.url?.let { url -> { uriHandler.openUriOrLog(url) } },
             )
         }
     }

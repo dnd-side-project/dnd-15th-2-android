@@ -20,7 +20,6 @@ import com.qello.presentation.model.AgreementItem
 import com.qello.presentation.model.UiMessage
 import com.qello.presentation.screen.terms.TermsUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,7 +31,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -54,8 +52,6 @@ class NicknameViewModel @Inject constructor(
 
     private val termsSheet = MutableStateFlow(TermsSheetState())
 
-    private var termsJob: Job? = null
-
     val uiState: StateFlow<NicknameUiState> = combine(
         nickname,
         profileImageUri,
@@ -69,7 +65,7 @@ class NicknameViewModel @Inject constructor(
             nicknameError = nicknameError,
             isSubmitting = isSubmitting,
             isTermsSheetVisible = termsSheet.isVisible,
-            terms = termsSheet.terms,
+            terms = termsSheet.terms ?: TermsUiState.Loading,
             agreedItems = termsSheet.agreedItems,
             isTermsUpdated = termsSheet.isTermsUpdated,
         )
@@ -109,10 +105,10 @@ class NicknameViewModel @Inject constructor(
         loadTerms()
     }
 
-    /** 약관을 조회한다. 전에 보여준 약관과 달라졌으면 체크를 해제해 바뀐 약관에 다시 동의받는다. */
+    /** 약관을 조회한다. 전에 보여준 약관과 달라졌으면 체크를 해제해 바뀐 약관에 다시 동의받는다. 조회 중이면 다시 시작하지 않는다. */
     private fun loadTerms() {
-        termsJob?.cancel()
-        termsJob = termsRepository.getCurrentTerms()
+        if (termsSheet.value.terms == TermsUiState.Loading) return
+        termsRepository.getCurrentTerms()
             .asResult()
             .onEach { result ->
                 termsSheet.update { sheet ->
@@ -176,40 +172,78 @@ class NicknameViewModel @Inject constructor(
         agreements: List<TermsAgreement>,
         ageOver14Confirmed: Boolean,
     ) {
-        isSubmitting.value = true
+        userAccountRepository.createAccount(trimmedNickname, agreements, ageOver14Confirmed)
+            .asResult()
+            .onEach { result ->
+                when (result) {
+                    AppResult.Loading -> isSubmitting.value = true
 
-        viewModelScope.launch {
-            val isRegistered = try {
-                userAccountRepository.createAccount(trimmedNickname, agreements, ageOver14Confirmed)
-                true
-            } catch (error: AppError) {
-                handleSignUpError(error)
-                false
-            }
+                    is AppResult.Success -> {
+                        val imageUri = profileImageUri.value
+                        if (imageUri != null) {
+                            uploadProfileImage(imageUri, trimmedNickname)
+                        } else {
+                            finishSignUp(trimmedNickname)
+                        }
+                    }
 
-            if (isRegistered) {
-                profileImageUri.value?.let { imageUri -> registerProfileImage(imageUri) }
-                isSubmitting.value = false
-                _sideEffect.send(NicknameSideEffect.NavigateToWelcome(trimmedNickname))
-            } else {
-                isSubmitting.value = false
+                    is AppResult.Error -> {
+                        isSubmitting.value = false
+                        handleSignUpError(result.error)
+                    }
+                }
             }
-        }
+            .launchIn(viewModelScope)
     }
 
-    private suspend fun registerProfileImage(imageUri: String) {
-        try {
-            val mediaAsset = mediaRepository.uploadImage(imageUri)
+    /** 가입 후 프로필 사진을 올린다. 실패해도 가입은 끝난 상태라 로그만 남기고 넘어간다. */
+    private fun uploadProfileImage(imageUri: String, trimmedNickname: String) {
+        mediaRepository.uploadImage(imageUri)
+            .asResult()
+            .onEach { result ->
+                when (result) {
+                    AppResult.Loading -> Unit
 
-            if (!mediaAsset.isReady) {
-                Timber.w("가입 후 프로필 사진이 거절됨(REJECTED), mediaId=${mediaAsset.mediaId}")
-                return
+                    is AppResult.Success -> {
+                        val mediaAsset = result.data
+                        if (mediaAsset.isReady) {
+                            updateProfileImage(mediaAsset.mediaId, trimmedNickname)
+                        } else {
+                            Timber.w("가입 후 프로필 사진이 거절됨(REJECTED), mediaId=${mediaAsset.mediaId}")
+                            finishSignUp(trimmedNickname)
+                        }
+                    }
+
+                    is AppResult.Error -> {
+                        Timber.w(result.error, "가입 후 프로필 사진 업로드 실패")
+                        finishSignUp(trimmedNickname)
+                    }
+                }
             }
+            .launchIn(viewModelScope)
+    }
 
-            profileRepository.updateProfileImage(mediaAsset.mediaId)
-        } catch (error: AppError) {
-            Timber.w(error, "가입 후 프로필 사진 등록 실패")
-        }
+    private fun updateProfileImage(mediaId: Long, trimmedNickname: String) {
+        profileRepository.updateProfileImage(mediaId)
+            .asResult()
+            .onEach { result ->
+                when (result) {
+                    AppResult.Loading -> Unit
+
+                    is AppResult.Success -> finishSignUp(trimmedNickname)
+
+                    is AppResult.Error -> {
+                        Timber.w(result.error, "가입 후 프로필 사진 등록 실패")
+                        finishSignUp(trimmedNickname)
+                    }
+                }
+            }
+            .launchIn(viewModelScope)
+    }
+
+    private suspend fun finishSignUp(trimmedNickname: String) {
+        isSubmitting.value = false
+        _sideEffect.send(NicknameSideEffect.NavigateToWelcome(trimmedNickname))
     }
 
     private suspend fun handleSignUpError(error: AppError) {
@@ -225,7 +259,8 @@ class NicknameViewModel @Inject constructor(
 
     private data class TermsSheetState(
         val isVisible: Boolean = false,
-        val terms: TermsUiState = TermsUiState.Loading,
+        /** 아직 한 번도 조회하지 않았으면 null이다. */
+        val terms: TermsUiState? = null,
         /** 마지막으로 화면에 보여준 약관의 버전. 가입 요청에 그대로 보낸다. */
         val agreements: List<TermsAgreement> = emptyList(),
         val agreedItems: Set<AgreementItem> = emptySet(),

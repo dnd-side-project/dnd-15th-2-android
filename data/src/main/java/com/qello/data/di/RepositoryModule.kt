@@ -1,5 +1,6 @@
 package com.qello.data.di
 
+import com.qello.data.repository.AppBootstrapRepositoryImpl
 import com.qello.data.repository.DirectionRepositoryImpl
 import com.qello.data.repository.InboxRepositoryImpl
 import com.qello.data.repository.MediaRepositoryImpl
@@ -12,6 +13,7 @@ import com.qello.data.repository.ReportRepositoryImpl
 import com.qello.data.repository.SentPostRepositoryImpl
 import com.qello.data.repository.TermsRepositoryImpl
 import com.qello.data.repository.UserAccountRepositoryImpl
+import com.qello.domain.repository.AppBootstrapRepository
 import com.qello.domain.repository.DirectionRepository
 import com.qello.domain.repository.InboxRepository
 import com.qello.domain.repository.MediaRepository
@@ -105,4 +107,10 @@ interface RepositoryModule {
     fun bindsOpenSourceLicenseRepository(
         impl: OpenSourceLicenseRepositoryImpl,
     ): OpenSourceLicenseRepository
+
+    @Binds
+    @Singleton
+    fun bindsAppBootstrapRepository(
+        impl: AppBootstrapRepositoryImpl,
+    ): AppBootstrapRepository
 }

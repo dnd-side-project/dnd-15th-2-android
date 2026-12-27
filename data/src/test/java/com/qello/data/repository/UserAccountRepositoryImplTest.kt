@@ -15,6 +15,8 @@ import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import io.mockk.coEvery
 import io.mockk.mockk
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
@@ -41,11 +43,15 @@ class UserAccountRepositoryImplTest {
         val preferences = mockk<UserPreferencesDataSource>(relaxed = true)
         coEvery { preferences.getOrCreateInstallationId() } returns "installation"
 
-        UserAccountRepositoryImpl(preferences, AuthDataSourceImpl(client)).createAccount(
+        UserAccountRepositoryImpl(
+            userPreferencesDataSource = preferences,
+            authDataSource = AuthDataSourceImpl(client),
+            ioDispatcher = StandardTestDispatcher(testScheduler),
+        ).createAccount(
             nickname = "켈로",
             agreements = listOf(TermsAgreement(TermsType.SERVICE, "v1")),
             ageOver14Confirmed = true,
-        )
+        ).first()
 
         val json = Json.parseToJsonElement(body).jsonObject
         assertEquals(JsonPrimitive(true), json["ageOver14Confirmed"])

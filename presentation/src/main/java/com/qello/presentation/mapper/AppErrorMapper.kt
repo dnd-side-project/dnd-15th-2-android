@@ -12,4 +12,6 @@ fun AppError.toUiMessage(): UiMessage = when (this) {
     is AppError.Network -> UiMessage.Resource(R.string.error_network)
 
     is AppError.InvalidResponse -> UiMessage.Resource(R.string.error_request_failed)
+
+    is AppError.Local -> UiMessage.Resource(R.string.error_request_failed)
 }

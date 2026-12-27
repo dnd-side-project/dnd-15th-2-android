@@ -7,8 +7,10 @@ import com.qello.domain.repository.UserAccountRepository
 import com.qello.presentation.model.AgreementItem
 import com.qello.presentation.screen.terms.FakeTermsRepository
 import com.qello.presentation.testing.MainDispatcherRule
-import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
@@ -17,7 +19,9 @@ class NicknameAgeConfirmationTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val userAccountRepository = mockk<UserAccountRepository>(relaxUnitFun = true)
+    private val userAccountRepository = mockk<UserAccountRepository> {
+        every { createAccount(any(), any(), any()) } returns flowOf(Unit)
+    }
     private val termsRepository = FakeTermsRepository()
 
     private fun createViewModel() = NicknameViewModel(
@@ -38,7 +42,7 @@ class NicknameAgeConfirmationTest {
 
         viewModel.onAgreeAndSignUpClick()
 
-        coVerify(exactly = 0) { userAccountRepository.createAccount(any(), any(), any()) }
+        verify(exactly = 0) { userAccountRepository.createAccount(any(), any(), any()) }
     }
 
     @Test
@@ -48,7 +52,7 @@ class NicknameAgeConfirmationTest {
 
         viewModel.onAgreeAndSignUpClick()
 
-        coVerify(exactly = 1) { userAccountRepository.createAccount("켈로", AGREEMENTS, true) }
+        verify(exactly = 1) { userAccountRepository.createAccount("켈로", AGREEMENTS, true) }
     }
 
     private companion object {

@@ -20,7 +20,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
@@ -28,7 +27,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -100,20 +98,11 @@ class ProfileEditViewModel @Inject constructor(
             }
         }
 
-        viewModelScope.launch {
-            isLoading.value = true
-            val isSaved = updateNicknameIfChanged(newNickname) && updateImageIfPicked(state.pickedImageUri)
-            isLoading.value = false
-
-            if (isSaved) {
-                _sideEffect.send(ProfileEditSideEffect.ShowSnackbar(UiMessage.Resource(R.string.profile_edit_success)))
-            }
-        }
+        saveNickname(nickname = newNickname, imageUri = state.pickedImageUri)
     }
 
     private fun loadProfile() {
-        suspend { profileRepository.refreshProfileIfStale() }
-            .asFlow()
+        profileRepository.refreshProfileIfStale()
             .asResult()
             .onEach { result ->
                 when (result) {
@@ -130,42 +119,107 @@ class ProfileEditViewModel @Inject constructor(
             .launchIn(viewModelScope)
     }
 
-    private suspend fun updateNicknameIfChanged(nickname: String?): Boolean {
-        if (nickname == null) return true
-
-        return try {
-            profileRepository.updateNickname(nickname)
-            savedStateHandle[KEY_NICKNAME] = null
-            true
-        } catch (error: AppError) {
-            handleNicknameError(error)
-            false
+    private fun saveNickname(nickname: String?, imageUri: String?) {
+        if (nickname == null) {
+            saveImage(imageUri)
+            return
         }
+
+        profileRepository.updateNickname(nickname)
+            .asResult()
+            .onEach { result ->
+                when (result) {
+                    AppResult.Loading -> isLoading.value = true
+
+                    is AppResult.Success -> {
+                        savedStateHandle[KEY_NICKNAME] = null
+                        saveImage(imageUri)
+                    }
+
+                    is AppResult.Error -> {
+                        isLoading.value = false
+                        handleNicknameError(result.error)
+                    }
+                }
+            }
+            .launchIn(viewModelScope)
     }
 
-    private suspend fun updateImageIfPicked(imageUri: String?): Boolean {
-        if (imageUri == null) return true
-
-        return try {
-            val mediaId = uploadedMediaId ?: run {
-                val mediaAsset = mediaRepository.uploadImage(imageUri)
-                if (!mediaAsset.isReady) {
-                    _sideEffect.send(ProfileEditSideEffect.ShowSnackbar(UiMessage.Resource(R.string.profile_edit_image_rejected)))
-                    return false
-                }
-                mediaAsset.mediaId.also { uploadedMediaId = it }
-            }
-
-            profileRepository.resetProfileImage()
-            profileRepository.updateProfileImage(mediaId)
-
-            pickedImageUri.value = null
-            uploadedMediaId = null
-            true
-        } catch (error: AppError) {
-            _sideEffect.send(ProfileEditSideEffect.ShowSnackbar(error.toUiMessage()))
-            false
+    /** 이미 올려 둔 사진이 있으면 다시 올리지 않고 바로 프로필에 반영한다. */
+    private fun saveImage(imageUri: String?) {
+        if (imageUri == null) {
+            finishSave()
+            return
         }
+
+        uploadedMediaId?.let { mediaId ->
+            applyImage(mediaId)
+            return
+        }
+
+        mediaRepository.uploadImage(imageUri)
+            .asResult()
+            .onEach { result ->
+                when (result) {
+                    AppResult.Loading -> isLoading.value = true
+
+                    is AppResult.Success -> {
+                        val mediaAsset = result.data
+                        if (mediaAsset.isReady) {
+                            uploadedMediaId = mediaAsset.mediaId
+                            applyImage(mediaAsset.mediaId)
+                        } else {
+                            isLoading.value = false
+                            _sideEffect.send(ProfileEditSideEffect.ShowSnackbar(UiMessage.Resource(R.string.profile_edit_image_rejected)))
+                        }
+                    }
+
+                    is AppResult.Error -> showSaveError(result.error)
+                }
+            }
+            .launchIn(viewModelScope)
+    }
+
+    private fun applyImage(mediaId: Long) {
+        profileRepository.resetProfileImage()
+            .asResult()
+            .onEach { result ->
+                when (result) {
+                    AppResult.Loading -> isLoading.value = true
+                    is AppResult.Success -> updateImage(mediaId)
+                    is AppResult.Error -> showSaveError(result.error)
+                }
+            }
+            .launchIn(viewModelScope)
+    }
+
+    private fun updateImage(mediaId: Long) {
+        profileRepository.updateProfileImage(mediaId)
+            .asResult()
+            .onEach { result ->
+                when (result) {
+                    AppResult.Loading -> Unit
+
+                    is AppResult.Success -> {
+                        pickedImageUri.value = null
+                        uploadedMediaId = null
+                        finishSave()
+                    }
+
+                    is AppResult.Error -> showSaveError(result.error)
+                }
+            }
+            .launchIn(viewModelScope)
+    }
+
+    private fun finishSave() {
+        isLoading.value = false
+        _sideEffect.trySend(ProfileEditSideEffect.ShowSnackbar(UiMessage.Resource(R.string.profile_edit_success)))
+    }
+
+    private suspend fun showSaveError(error: AppError) {
+        isLoading.value = false
+        _sideEffect.send(ProfileEditSideEffect.ShowSnackbar(error.toUiMessage()))
     }
 
     private suspend fun handleNicknameError(error: AppError) {

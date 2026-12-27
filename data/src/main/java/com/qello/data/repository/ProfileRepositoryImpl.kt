@@ -1,5 +1,7 @@
 package com.qello.data.repository
 
+import com.qello.data.di.Dispatcher
+import com.qello.data.di.QelloDispatchers
 import com.qello.data.local.datastore.UserPreferencesDataSource
 import com.qello.data.mapper.toDomain
 import com.qello.data.mapper.toInstantOrNull
@@ -8,9 +10,12 @@ import com.qello.data.remote.model.profile.UpdateNicknameRequest
 import com.qello.data.remote.model.profile.UpdateProfileImageRequest
 import com.qello.domain.model.UserProfile
 import com.qello.domain.repository.ProfileRepository
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.update
 import java.time.Instant
 import javax.inject.Inject
@@ -18,32 +23,37 @@ import javax.inject.Inject
 class ProfileRepositoryImpl @Inject constructor(
     private val profileDataSource: ProfileDataSource,
     private val userPreferencesDataSource: UserPreferencesDataSource,
+    @Dispatcher(QelloDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
 ) : ProfileRepository {
     private val cachedProfile = MutableStateFlow<UserProfile?>(null)
 
     override val profile: Flow<UserProfile> = cachedProfile.filterNotNull()
 
-    override suspend fun refreshProfileIfStale() {
+    override fun refreshProfileIfStale(): Flow<Unit> = flow {
         val current = cachedProfile.value
-        if (current != null && !current.isImageExpired()) return
+        if (current == null || current.isImageExpired()) {
+            cachedProfile.value = profileDataSource.getMyProfile().toDomain()
+        }
+        emit(Unit)
+    }.flowOn(ioDispatcher)
 
-        cachedProfile.value = profileDataSource.getMyProfile().toDomain()
-    }
-
-    override suspend fun updateNickname(nickname: String) {
+    override fun updateNickname(nickname: String): Flow<Unit> = flow {
         val updatedNickname = profileDataSource.updateNickname(UpdateNicknameRequest(nickname)).nickname
 
         cachedProfile.update { it?.copy(nickname = updatedNickname) }
         userPreferencesDataSource.updateNickname(updatedNickname)
-    }
+        emit(Unit)
+    }.flowOn(ioDispatcher)
 
-    override suspend fun updateProfileImage(mediaId: Long) {
+    override fun updateProfileImage(mediaId: Long): Flow<Unit> = flow {
         cachedProfile.value = profileDataSource.updateProfileImage(UpdateProfileImageRequest(mediaId)).toDomain()
-    }
+        emit(Unit)
+    }.flowOn(ioDispatcher)
 
-    override suspend fun resetProfileImage() {
+    override fun resetProfileImage(): Flow<Unit> = flow {
         cachedProfile.value = profileDataSource.deleteProfileImage().toDomain()
-    }
+        emit(Unit)
+    }.flowOn(ioDispatcher)
 
     private fun UserProfile.isImageExpired(): Boolean =
         profileImageExpiresAt.toInstantOrNull()
