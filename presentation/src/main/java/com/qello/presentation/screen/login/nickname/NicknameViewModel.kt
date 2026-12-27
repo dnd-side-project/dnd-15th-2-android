@@ -179,9 +179,12 @@ class NicknameViewModel @Inject constructor(
                     AppResult.Loading -> isSubmitting.value = true
 
                     is AppResult.Success -> {
-                        profileImageUri.value?.let { imageUri -> registerProfileImage(imageUri) }
-                        isSubmitting.value = false
-                        _sideEffect.send(NicknameSideEffect.NavigateToWelcome(trimmedNickname))
+                        val imageUri = profileImageUri.value
+                        if (imageUri != null) {
+                            uploadProfileImage(imageUri, trimmedNickname)
+                        } else {
+                            finishSignUp(trimmedNickname)
+                        }
                     }
 
                     is AppResult.Error -> {
@@ -193,19 +196,54 @@ class NicknameViewModel @Inject constructor(
             .launchIn(viewModelScope)
     }
 
-    private suspend fun registerProfileImage(imageUri: String) {
-        try {
-            val mediaAsset = mediaRepository.uploadImage(imageUri)
+    /** 가입 후 프로필 사진을 올린다. 실패해도 가입은 끝난 상태라 로그만 남기고 넘어간다. */
+    private fun uploadProfileImage(imageUri: String, trimmedNickname: String) {
+        mediaRepository.uploadImage(imageUri)
+            .asResult()
+            .onEach { result ->
+                when (result) {
+                    AppResult.Loading -> Unit
 
-            if (!mediaAsset.isReady) {
-                Timber.w("가입 후 프로필 사진이 거절됨(REJECTED), mediaId=${mediaAsset.mediaId}")
-                return
+                    is AppResult.Success -> {
+                        val mediaAsset = result.data
+                        if (mediaAsset.isReady) {
+                            updateProfileImage(mediaAsset.mediaId, trimmedNickname)
+                        } else {
+                            Timber.w("가입 후 프로필 사진이 거절됨(REJECTED), mediaId=${mediaAsset.mediaId}")
+                            finishSignUp(trimmedNickname)
+                        }
+                    }
+
+                    is AppResult.Error -> {
+                        Timber.w(result.error, "가입 후 프로필 사진 업로드 실패")
+                        finishSignUp(trimmedNickname)
+                    }
+                }
             }
+            .launchIn(viewModelScope)
+    }
 
-            profileRepository.updateProfileImage(mediaAsset.mediaId)
-        } catch (error: AppError) {
-            Timber.w(error, "가입 후 프로필 사진 등록 실패")
-        }
+    private fun updateProfileImage(mediaId: Long, trimmedNickname: String) {
+        profileRepository.updateProfileImage(mediaId)
+            .asResult()
+            .onEach { result ->
+                when (result) {
+                    AppResult.Loading -> Unit
+
+                    is AppResult.Success -> finishSignUp(trimmedNickname)
+
+                    is AppResult.Error -> {
+                        Timber.w(result.error, "가입 후 프로필 사진 등록 실패")
+                        finishSignUp(trimmedNickname)
+                    }
+                }
+            }
+            .launchIn(viewModelScope)
+    }
+
+    private suspend fun finishSignUp(trimmedNickname: String) {
+        isSubmitting.value = false
+        _sideEffect.send(NicknameSideEffect.NavigateToWelcome(trimmedNickname))
     }
 
     private suspend fun handleSignUpError(error: AppError) {

@@ -97,8 +97,7 @@ class QuestionComposeViewModel @Inject constructor(
         photoUri.value = uri
         uploadedMediaId.value = null
 
-        suspend { mediaRepository.uploadImage(uri) }
-            .asFlow()
+        mediaRepository.uploadImage(uri)
             .asResult()
             .onEach { result ->
                 when (result) {

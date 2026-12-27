@@ -6,11 +6,11 @@ import kotlinx.coroutines.flow.Flow
 interface ProfileRepository {
     val profile: Flow<UserProfile>
 
-    suspend fun refreshProfileIfStale()
+    fun refreshProfileIfStale(): Flow<Unit>
 
-    suspend fun updateNickname(nickname: String)
+    fun updateNickname(nickname: String): Flow<Unit>
 
-    suspend fun updateProfileImage(mediaId: Long)
+    fun updateProfileImage(mediaId: Long): Flow<Unit>
 
-    suspend fun resetProfileImage()
+    fun resetProfileImage(): Flow<Unit>
 }
