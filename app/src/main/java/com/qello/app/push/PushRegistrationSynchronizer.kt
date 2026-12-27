@@ -36,6 +36,7 @@ class PushRegistrationSynchronizer @Inject constructor(
             .distinctUntilChanged()
             .filter { isLoggedIn -> isLoggedIn }
             .flatMapLatest { pushDeviceRepository.syncFid().asResult().logFailure("FID 동기화") }
+            .catch { e -> Timber.e(e, "로그인 상태 구독 중 오류") }
             .launchIn(appScope)
     }
 
