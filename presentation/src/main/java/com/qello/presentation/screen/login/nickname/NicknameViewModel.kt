@@ -20,7 +20,6 @@ import com.qello.presentation.model.AgreementItem
 import com.qello.presentation.model.UiMessage
 import com.qello.presentation.screen.terms.TermsUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -54,8 +53,6 @@ class NicknameViewModel @Inject constructor(
 
     private val termsSheet = MutableStateFlow(TermsSheetState())
 
-    private var termsJob: Job? = null
-
     val uiState: StateFlow<NicknameUiState> = combine(
         nickname,
         profileImageUri,
@@ -69,7 +66,7 @@ class NicknameViewModel @Inject constructor(
             nicknameError = nicknameError,
             isSubmitting = isSubmitting,
             isTermsSheetVisible = termsSheet.isVisible,
-            terms = termsSheet.terms,
+            terms = termsSheet.terms ?: TermsUiState.Loading,
             agreedItems = termsSheet.agreedItems,
             isTermsUpdated = termsSheet.isTermsUpdated,
         )
@@ -109,10 +106,10 @@ class NicknameViewModel @Inject constructor(
         loadTerms()
     }
 
-    /** 약관을 조회한다. 전에 보여준 약관과 달라졌으면 체크를 해제해 바뀐 약관에 다시 동의받는다. */
+    /** 약관을 조회한다. 전에 보여준 약관과 달라졌으면 체크를 해제해 바뀐 약관에 다시 동의받는다. 조회 중이면 다시 시작하지 않는다. */
     private fun loadTerms() {
-        termsJob?.cancel()
-        termsJob = termsRepository.getCurrentTerms()
+        if (termsSheet.value.terms == TermsUiState.Loading) return
+        termsRepository.getCurrentTerms()
             .asResult()
             .onEach { result ->
                 termsSheet.update { sheet ->
@@ -225,7 +222,8 @@ class NicknameViewModel @Inject constructor(
 
     private data class TermsSheetState(
         val isVisible: Boolean = false,
-        val terms: TermsUiState = TermsUiState.Loading,
+        /** 아직 한 번도 조회하지 않았으면 null이다. */
+        val terms: TermsUiState? = null,
         /** 마지막으로 화면에 보여준 약관의 버전. 가입 요청에 그대로 보낸다. */
         val agreements: List<TermsAgreement> = emptyList(),
         val agreedItems: Set<AgreementItem> = emptySet(),

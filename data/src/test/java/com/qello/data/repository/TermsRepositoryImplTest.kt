@@ -14,6 +14,8 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -24,8 +26,8 @@ import java.time.LocalDate
 class TermsRepositoryImplTest {
     private var requestedUrl: String? = null
 
-    private fun repositoryRespondingWith(terms: String) = TermsRepositoryImpl(
-        AppDataSourceImpl(
+    private fun TestScope.repositoryRespondingWith(terms: String) = TermsRepositoryImpl(
+        appDataSource = AppDataSourceImpl(
             HttpClient(
                 MockEngine { request ->
                     requestedUrl = request.url.toString()
@@ -39,6 +41,7 @@ class TermsRepositoryImplTest {
                 install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
             },
         ),
+        ioDispatcher = StandardTestDispatcher(testScheduler),
     )
 
     @Test
