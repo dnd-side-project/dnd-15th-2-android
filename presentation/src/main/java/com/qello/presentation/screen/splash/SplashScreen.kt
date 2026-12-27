@@ -17,10 +17,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.qello.presentation.R
+import com.qello.presentation.common.openUriOrLog
 import com.qello.presentation.designsystem.theme.QelloTheme
 import com.qello.presentation.screen.splash.component.AppUpdateDialog
 import com.qello.presentation.screen.splash.component.NoticeDialog
-import timber.log.Timber
 
 @Composable
 fun SplashScreen(
@@ -32,14 +32,6 @@ fun SplashScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val uriHandler = LocalUriHandler.current
     val activity = LocalActivity.current
-
-    val openUri: (String) -> Unit = { uri ->
-        try {
-            uriHandler.openUri(uri)
-        } catch (e: IllegalArgumentException) {
-            Timber.w(e, "주소를 열 수 없습니다: %s", uri)
-        }
-    }
 
     LaunchedEffect(Unit) {
         viewModel.sideEffect.collect { sideEffect ->
@@ -68,7 +60,7 @@ fun SplashScreen(
 
         is SplashUiState.Update -> AppUpdateDialog(
             update = state.update,
-            onUpdateClick = { openUri(state.update.storeUrl) },
+            onUpdateClick = { uriHandler.openUriOrLog(state.update.storeUrl) },
             onDismissClick = {
                 if (state.update.isRequired) activity?.finish() else viewModel.onUpdateLaterClick()
             },
@@ -77,7 +69,7 @@ fun SplashScreen(
         is SplashUiState.NoticePopup -> key(state.notice.id) {
             NoticeDialog(
                 notice = state.notice,
-                onLinkClick = { state.notice.linkUrl?.let(openUri) },
+                onLinkClick = { state.notice.linkUrl?.let(uriHandler::openUriOrLog) },
                 onHideClick = { viewModel.onNoticeHideClick(state.notice.id) },
                 onCloseClick = { viewModel.onNoticeCloseClick(state.notice.id) },
             )

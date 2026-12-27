@@ -15,6 +15,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.qello.domain.model.Terms
 import com.qello.presentation.R
+import com.qello.presentation.common.openUriOrLog
 import com.qello.presentation.designsystem.component.spacer.QelloSpacer
 import com.qello.presentation.designsystem.theme.QelloTheme
 import com.qello.presentation.mapper.toDateLabel
@@ -67,7 +68,7 @@ private fun TermsList(terms: List<Terms>) {
             SettingLinkRow(
                 label = stringResource(item.type.toTitleRes()),
                 caption = stringResource(R.string.terms_effective_date, item.effectiveDate.toDateLabel()),
-                onClick = item.url?.let { url -> { uriHandler.openUri(url) } },
+                onClick = item.url?.let { url -> { uriHandler.openUriOrLog(url) } },
             )
         }
     }
