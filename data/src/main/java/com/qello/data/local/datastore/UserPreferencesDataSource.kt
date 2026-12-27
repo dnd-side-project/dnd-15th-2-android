@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.qello.data.di.UserPreferences
 import com.qello.domain.model.DeviceCredential
 import com.qello.domain.model.UserAccount
@@ -80,6 +81,16 @@ class UserPreferencesDataSource @Inject constructor(
         dataStore.edit { preferences -> preferences.remove(Keys.REGISTERED_FID) }
     }
 
+    suspend fun getHiddenNoticeIds(): Set<Long> =
+        dataStore.data.first()[Keys.HIDDEN_NOTICE_IDS].orEmpty().mapNotNull { it.toLongOrNull() }.toSet()
+
+    /** [다시 보지 않기]를 누른 공지. 계정이 아니라 기기의 값이라 [clearAccount]에서 지우지 않는다. */
+    suspend fun addHiddenNoticeId(noticeId: Long) {
+        dataStore.edit { preferences ->
+            preferences[Keys.HIDDEN_NOTICE_IDS] = preferences[Keys.HIDDEN_NOTICE_IDS].orEmpty() + noticeId.toString()
+        }
+    }
+
     suspend fun clearAccount() {
         dataStore.edit { preferences ->
             preferences.remove(Keys.INSTALLATION_ID)
@@ -102,5 +113,6 @@ class UserPreferencesDataSource @Inject constructor(
         val ACCESS_TOKEN = stringPreferencesKey("accessToken")
         val FID = stringPreferencesKey("fid")
         val REGISTERED_FID = stringPreferencesKey("registeredFid")
+        val HIDDEN_NOTICE_IDS = stringSetPreferencesKey("hiddenNoticeIds")
     }
 }

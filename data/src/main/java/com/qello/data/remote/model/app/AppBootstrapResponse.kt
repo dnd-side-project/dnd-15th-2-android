@@ -6,6 +6,24 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class AppBootstrapResponse(
     val terms: CurrentTermsResponse,
+    val versionPolicy: VersionPolicyResponse? = null,
+    val notices: List<NoticeResponse> = emptyList(),
+)
+
+@Serializable
+data class VersionPolicyResponse(
+    val minimumSupportedVersion: String,
+    val latestVersion: String,
+    val storeUrl: String,
+)
+
+/** 지금 보여줄 팝업 공지. 서버가 보여줄 순서대로 준다. */
+@Serializable
+data class NoticeResponse(
+    val id: Long,
+    val title: String,
+    val body: String,
+    val linkUrl: String? = null,
 )
 
 /** 약관별 현재 버전. 시행 중인 버전이 없으면 null이다. */
