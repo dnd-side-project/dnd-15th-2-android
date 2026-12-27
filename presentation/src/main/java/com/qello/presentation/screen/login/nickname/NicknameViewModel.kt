@@ -31,7 +31,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -173,25 +172,25 @@ class NicknameViewModel @Inject constructor(
         agreements: List<TermsAgreement>,
         ageOver14Confirmed: Boolean,
     ) {
-        isSubmitting.value = true
+        userAccountRepository.createAccount(trimmedNickname, agreements, ageOver14Confirmed)
+            .asResult()
+            .onEach { result ->
+                when (result) {
+                    AppResult.Loading -> isSubmitting.value = true
 
-        viewModelScope.launch {
-            val isRegistered = try {
-                userAccountRepository.createAccount(trimmedNickname, agreements, ageOver14Confirmed)
-                true
-            } catch (error: AppError) {
-                handleSignUpError(error)
-                false
-            }
+                    is AppResult.Success -> {
+                        profileImageUri.value?.let { imageUri -> registerProfileImage(imageUri) }
+                        isSubmitting.value = false
+                        _sideEffect.send(NicknameSideEffect.NavigateToWelcome(trimmedNickname))
+                    }
 
-            if (isRegistered) {
-                profileImageUri.value?.let { imageUri -> registerProfileImage(imageUri) }
-                isSubmitting.value = false
-                _sideEffect.send(NicknameSideEffect.NavigateToWelcome(trimmedNickname))
-            } else {
-                isSubmitting.value = false
+                    is AppResult.Error -> {
+                        isSubmitting.value = false
+                        handleSignUpError(result.error)
+                    }
+                }
             }
-        }
+            .launchIn(viewModelScope)
     }
 
     private suspend fun registerProfileImage(imageUri: String) {

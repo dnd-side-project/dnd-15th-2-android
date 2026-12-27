@@ -7,11 +7,11 @@ import kotlinx.coroutines.flow.Flow
 interface UserAccountRepository {
     val userAccount: Flow<UserAccount>
 
-    suspend fun createAccount(
+    fun createAccount(
         nickname: String,
         agreements: List<TermsAgreement>,
         ageOver14Confirmed: Boolean,
-    )
+    ): Flow<Unit>
 
     suspend fun isRegistered(): Boolean
 

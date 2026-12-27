@@ -1,5 +1,7 @@
 package com.qello.data.repository
 
+import com.qello.data.di.Dispatcher
+import com.qello.data.di.QelloDispatchers
 import com.qello.data.local.datastore.UserPreferencesDataSource
 import com.qello.data.mapper.toRequest
 import com.qello.data.remote.datasource.AuthDataSource
@@ -7,23 +9,27 @@ import com.qello.data.remote.model.auth.RegisterDeviceRequest
 import com.qello.domain.model.TermsAgreement
 import com.qello.domain.model.UserAccount
 import com.qello.domain.repository.UserAccountRepository
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 class UserAccountRepositoryImpl @Inject constructor(
     private val userPreferencesDataSource: UserPreferencesDataSource,
     private val authDataSource: AuthDataSource,
+    @Dispatcher(QelloDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
 ) : UserAccountRepository {
 
     override val userAccount: Flow<UserAccount> = userPreferencesDataSource.userAccount
 
-    override suspend fun createAccount(
+    override fun createAccount(
         nickname: String,
         agreements: List<TermsAgreement>,
         ageOver14Confirmed: Boolean,
-    ) {
+    ): Flow<Unit> = flow {
         val installationId = userPreferencesDataSource.getOrCreateInstallationId()
         val response = authDataSource.registerDevice(
             RegisterDeviceRequest(
@@ -46,7 +52,8 @@ class UserAccountRepositoryImpl @Inject constructor(
                 deviceSecret = response.deviceSecret,
             )
         }
-    }
+        emit(Unit)
+    }.flowOn(ioDispatcher)
 
     override suspend fun isRegistered(): Boolean =
         userPreferencesDataSource.getDeviceCredential() != null

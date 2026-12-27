@@ -11,10 +11,12 @@ import com.qello.presentation.screen.terms.FakeTermsRepository
 import com.qello.presentation.screen.terms.TermsUiState
 import com.qello.presentation.screen.terms.termsOf
 import com.qello.presentation.testing.MainDispatcherRule
-import io.mockk.coEvery
-import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.plus
 import kotlinx.coroutines.test.TestScope
@@ -33,7 +35,9 @@ class NicknameViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val termsRepository = FakeTermsRepository()
-    private val userAccountRepository = mockk<UserAccountRepository>(relaxUnitFun = true)
+    private val userAccountRepository = mockk<UserAccountRepository> {
+        every { createAccount(any(), any(), any()) } returns flowOf(Unit)
+    }
 
     private fun TestScope.createViewModel(): NicknameViewModel = NicknameViewModel(
         savedStateHandle = SavedStateHandle(),
@@ -58,7 +62,7 @@ class NicknameViewModelTest {
             assertEquals(NicknameSideEffect.NavigateToWelcome(NICKNAME), awaitItem())
         }
 
-        coVerify(exactly = 1) { userAccountRepository.createAccount(NICKNAME, agreementsOf("v1"), true) }
+        verify(exactly = 1) { userAccountRepository.createAccount(NICKNAME, agreementsOf("v1"), true) }
     }
 
     @Test
@@ -71,14 +75,14 @@ class NicknameViewModelTest {
         viewModel.onAgreeAndSignUpClick()
 
         assertEquals(TermsUiState.Error, viewModel.uiState.value.terms)
-        coVerify(exactly = 0) { userAccountRepository.createAccount(any(), any(), any()) }
+        verify(exactly = 0) { userAccountRepository.createAccount(any(), any(), any()) }
 
         termsRepository.error = null
         viewModel.onTermsRetryClick()
         viewModel.onAgreementToggleAll()
         viewModel.onAgreeAndSignUpClick()
 
-        coVerify(exactly = 1) { userAccountRepository.createAccount(NICKNAME, agreementsOf("v1"), true) }
+        verify(exactly = 1) { userAccountRepository.createAccount(NICKNAME, agreementsOf("v1"), true) }
     }
 
     @Test
@@ -93,8 +97,9 @@ class NicknameViewModelTest {
 
     @Test
     fun `가입 중 약관이 바뀌면 체크를 풀고 새 약관으로 다시 동의받는다`() = runTest {
-        coEvery { userAccountRepository.createAccount(NICKNAME, agreementsOf("v1"), true) } throws
-            AppError.Server(status = 400, code = "AUT-APP-014", field = null, reason = null, message = null)
+        every { userAccountRepository.createAccount(NICKNAME, agreementsOf("v1"), true) } returns flow {
+            throw AppError.Server(status = 400, code = "AUT-APP-014", field = null, reason = null, message = null)
+        }
         val viewModel = createViewModel()
         viewModel.onSignUpClick()
         viewModel.onAgreementToggleAll()
@@ -113,7 +118,7 @@ class NicknameViewModelTest {
         viewModel.onAgreementToggleAll()
         viewModel.onAgreeAndSignUpClick()
 
-        coVerify(exactly = 1) { userAccountRepository.createAccount(NICKNAME, agreementsOf("v2"), true) }
+        verify(exactly = 1) { userAccountRepository.createAccount(NICKNAME, agreementsOf("v2"), true) }
         assertFalse(viewModel.uiState.value.isTermsUpdated)
     }
 
