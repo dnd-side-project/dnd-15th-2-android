@@ -11,6 +11,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.qello.presentation.designsystem.component.button.QelloSmallButton
@@ -20,11 +23,12 @@ import com.qello.presentation.designsystem.theme.QelloStateThemeColors
 import com.qello.presentation.designsystem.theme.QelloTheme
 
 /**
- * 버튼 두 개를 가지는 Qello 기본 다이얼로그.
+ * 버튼 두 개를 가지는 Qello 기본 다이얼로그. 제목은 두 줄까지 보여주고, 제목과 설명은 가운데 정렬한다.
  * @param onDismissRequest 뒤로가기 / 다이얼로그 바깥 영역 탭. 기본값은 [onDismissClick]과
  *   동일하며, 두 경로를 다르게 처리해야 할 때만 별도로 넘긴다.
  * @param dismissColors 왼쪽(취소) 버튼 색. 기본은 어두운 버튼.
  * @param confirmColors 오른쪽(확인) 버튼 색. 삭제처럼 위험한 동작이면 다른 색을 넘긴다.
+ * @param content 설명과 버튼 사이에 들어갈 내용. 가운데 정렬된 Column 안에 그려진다.
  */
 @Composable
 fun QelloDialog(
@@ -38,6 +42,7 @@ fun QelloDialog(
     onDismissRequest: () -> Unit = onDismissClick,
     dismissColors: QelloStateThemeColors = QelloTheme.buttonColors.darkButtonColors,
     confirmColors: QelloStateThemeColors = QelloTheme.buttonColors.lightButtonColors,
+    content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     QelloDialogContainer(
         onDismissRequest = onDismissRequest,
@@ -50,9 +55,15 @@ fun QelloDialog(
 
             QelloText(
                 text = description,
-                style = QelloTheme.typography.caption1,
+                style = QelloTheme.typography.caption1.copy(textAlign = TextAlign.Center),
                 color = QelloTheme.colors.label.strong,
             )
+        }
+
+        if (content != null) {
+            QelloSpacer(QelloTheme.spacing.spacing20)
+
+            content()
         }
 
         QelloSpacer(QelloTheme.spacing.spacing24)
@@ -144,7 +155,9 @@ private fun QelloDialogContainer(
 private fun QelloDialogTitle(title: String) {
     QelloText(
         text = title,
-        style = QelloTheme.typography.body1,
+        style = QelloTheme.typography.body1.copy(textAlign = TextAlign.Center),
         color = QelloTheme.colors.label.strong,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
     )
 }
