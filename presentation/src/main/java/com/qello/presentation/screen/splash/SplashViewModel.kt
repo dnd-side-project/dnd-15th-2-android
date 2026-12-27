@@ -21,7 +21,6 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.timeout
-import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
@@ -116,14 +115,44 @@ class SplashViewModel @Inject constructor(
     }
 
     private fun checkRegistration() {
-        viewModelScope.launch {
-            if (userAccountRepository.isRegistered()) {
-                _sideEffect.send(SplashSideEffect.NavigateToMain)
-            } else {
-                userAccountRepository.clearAccount()
-                _sideEffect.send(SplashSideEffect.NavigateToLogin)
+        userAccountRepository.isRegistered()
+            .asResult()
+            .onEach { result ->
+                when (result) {
+                    AppResult.Loading -> Unit
+
+                    is AppResult.Success -> {
+                        if (result.data) {
+                            _sideEffect.send(SplashSideEffect.NavigateToMain)
+                        } else {
+                            clearAccountAndNavigateToLogin()
+                        }
+                    }
+
+                    is AppResult.Error -> {
+                        Timber.w(result.error, "가입 여부 확인 실패")
+                        _sideEffect.send(SplashSideEffect.NavigateToLogin)
+                    }
+                }
             }
-        }
+            .launchIn(viewModelScope)
+    }
+
+    /** 가입하지 않았는데 남아 있는 계정 정보를 지우고 로그인으로 보낸다. */
+    private fun clearAccountAndNavigateToLogin() {
+        userAccountRepository.clearAccount()
+            .asResult()
+            .onEach { result ->
+                when (result) {
+                    AppResult.Loading -> Unit
+                    is AppResult.Success -> _sideEffect.send(SplashSideEffect.NavigateToLogin)
+                    is AppResult.Error -> {
+                        Timber.w(result.error, "남은 계정 정보 삭제 실패")
+                        _sideEffect.send(SplashSideEffect.NavigateToLogin)
+                    }
+                }
+            }
+            .launchIn(viewModelScope)
     }
 }
 

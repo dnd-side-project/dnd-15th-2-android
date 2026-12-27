@@ -8,10 +8,11 @@ import com.qello.domain.model.Notice
 import com.qello.domain.repository.UserAccountRepository
 import com.qello.domain.result.AppError
 import com.qello.presentation.testing.MainDispatcherRule
-import io.mockk.coEvery
-import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -24,10 +25,9 @@ class SplashViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val appBootstrapRepository = FakeAppBootstrapRepository()
-    private val userAccountRepository = mockk<UserAccountRepository>(relaxUnitFun = true)
-
-    init {
-        coEvery { userAccountRepository.isRegistered() } returns true
+    private val userAccountRepository = mockk<UserAccountRepository> {
+        every { isRegistered() } returns flowOf(true)
+        every { clearAccount() } returns flowOf(Unit)
     }
 
     private fun createViewModel() = SplashViewModel(appBootstrapRepository, userAccountRepository)
@@ -41,7 +41,7 @@ class SplashViewModelTest {
 
     @Test
     fun `안내가 없고 가입하지 않았으면 로그인으로 이동한다`() = runTest {
-        coEvery { userAccountRepository.isRegistered() } returns false
+        every { userAccountRepository.isRegistered() } returns flowOf(false)
 
         createViewModel().sideEffect.test {
             assertEquals(SplashSideEffect.NavigateToLogin, awaitItem())
@@ -56,7 +56,7 @@ class SplashViewModelTest {
         viewModel.onUpdateLaterClick()
 
         assertEquals(SplashUiState.Update(update(isRequired = true)), viewModel.uiState.value)
-        coVerify(exactly = 0) { userAccountRepository.isRegistered() }
+        verify(exactly = 0) { userAccountRepository.isRegistered() }
     }
 
     @Test
@@ -116,7 +116,7 @@ class SplashViewModelTest {
         val viewModel = createViewModel()
 
         testScheduler.advanceTimeBy(4_999L)
-        coVerify(exactly = 0) { userAccountRepository.isRegistered() }
+        verify(exactly = 0) { userAccountRepository.isRegistered() }
 
         viewModel.sideEffect.test {
             assertEquals(SplashSideEffect.NavigateToMain, awaitItem())
@@ -129,11 +129,11 @@ class SplashViewModelTest {
         appBootstrapRepository.bootstrap = AppBootstrap(update = null, notices = listOf(notice(1)))
         val viewModel = createViewModel()
 
-        coVerify(exactly = 0) { userAccountRepository.isRegistered() }
+        verify(exactly = 0) { userAccountRepository.isRegistered() }
 
         viewModel.onNoticeCloseClick(1)
 
-        coVerify(exactly = 1) { userAccountRepository.isRegistered() }
+        verify(exactly = 1) { userAccountRepository.isRegistered() }
     }
 
     private fun update(isRequired: Boolean) = AppUpdate(

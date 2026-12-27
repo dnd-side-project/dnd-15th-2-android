@@ -55,10 +55,12 @@ class UserAccountRepositoryImpl @Inject constructor(
         emit(Unit)
     }.flowOn(ioDispatcher)
 
-    override suspend fun isRegistered(): Boolean =
-        userPreferencesDataSource.getDeviceCredential() != null
+    override fun isRegistered(): Flow<Boolean> = flow {
+        emit(userPreferencesDataSource.getDeviceCredential() != null)
+    }.flowOn(ioDispatcher)
 
-    override suspend fun clearAccount() {
+    override fun clearAccount(): Flow<Unit> = flow {
         userPreferencesDataSource.clearAccount()
-    }
+        emit(Unit)
+    }.flowOn(ioDispatcher)
 }

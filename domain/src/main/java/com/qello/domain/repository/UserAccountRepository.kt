@@ -13,7 +13,7 @@ interface UserAccountRepository {
         ageOver14Confirmed: Boolean,
     ): Flow<Unit>
 
-    suspend fun isRegistered(): Boolean
+    fun isRegistered(): Flow<Boolean>
 
-    suspend fun clearAccount()
+    fun clearAccount(): Flow<Unit>
 }
