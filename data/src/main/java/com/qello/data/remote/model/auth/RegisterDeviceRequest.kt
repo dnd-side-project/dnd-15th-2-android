@@ -9,7 +9,6 @@ data class RegisterDeviceRequest(
     val platform: String,
     val timezone: String,
     val countryCode: String,
-    val coarseRegionCode: String,
     val locale: String,
     val agreements: List<TermsAgreementRequest>,
     val ageOver14Confirmed: Boolean,

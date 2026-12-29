@@ -1,5 +1,6 @@
 package com.qello.data.repository
 
+import com.qello.data.device.DeviceSettingsProvider
 import com.qello.data.di.Dispatcher
 import com.qello.data.di.QelloDispatchers
 import com.qello.data.local.datastore.UserPreferencesDataSource
@@ -20,6 +21,7 @@ import javax.inject.Inject
 class UserAccountRepositoryImpl @Inject constructor(
     private val userPreferencesDataSource: UserPreferencesDataSource,
     private val authDataSource: AuthDataSource,
+    private val deviceSettingsProvider: DeviceSettingsProvider,
     @Dispatcher(QelloDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
 ) : UserAccountRepository {
 
@@ -31,15 +33,15 @@ class UserAccountRepositoryImpl @Inject constructor(
         ageOver14Confirmed: Boolean,
     ): Flow<Unit> = flow {
         val installationId = userPreferencesDataSource.getOrCreateInstallationId()
+        val deviceSettings = deviceSettingsProvider.get()
         val response = authDataSource.registerDevice(
             RegisterDeviceRequest(
                 installationId = installationId,
                 nickname = nickname,
                 platform = "ANDROID",
-                timezone = "Asia/Seoul",
-                countryCode = "KR",
-                coarseRegionCode = "KR-11",
-                locale = "ko_KR",
+                timezone = deviceSettings.timezone,
+                countryCode = deviceSettings.countryCode,
+                locale = deviceSettings.locale,
                 agreements = agreements.map { it.toRequest() },
                 ageOver14Confirmed = ageOver14Confirmed,
             ),
