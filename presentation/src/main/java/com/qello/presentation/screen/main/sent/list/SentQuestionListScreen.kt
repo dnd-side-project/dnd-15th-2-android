@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -196,7 +197,7 @@ fun SentQuestionListScreen(
                                 title = card.questionText,
                                 photo = card.media.firstOrNull(),
                                 location = card.coarseRegionCode.orEmpty(),
-                                localTime = card.localTimeLabel,
+                                timeText = stringResource(R.string.sent_question_time, card.localTimeLabel),
                                 commentCount = card.answerCount.toInt(),
                                 likeCount = card.reactionCount.toInt(),
                                 postedAt = card.postedAtLabel,

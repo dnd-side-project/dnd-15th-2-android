@@ -248,7 +248,7 @@ fun ReceivedQuestionListScreen(
                                 title = card.questionText,
                                 photo = card.media.firstOrNull(),
                                 location = card.senderCoarseRegionCode.orEmpty(),
-                                localTime = card.localTimeLabel,
+                                timeText = stringResource(R.string.received_question_time, card.localTimeLabel),
                                 commentCount = card.answerCount.toInt(),
                                 likeCount = card.reactionCount.toInt(),
                                 postedAt = card.postedAtLabel,
