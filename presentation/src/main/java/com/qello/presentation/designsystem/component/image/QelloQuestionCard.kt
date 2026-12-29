@@ -31,7 +31,7 @@ fun QelloQuestionCard(
     title: String,
     photo: FeedMedia?,
     location: String,
-    localTime: String,
+    timeText: String,
     commentCount: Int,
     likeCount: Int,
     postedAt: String,
@@ -106,7 +106,7 @@ fun QelloQuestionCard(
             }
 
             QelloText(
-                text = "$location · 현지시간 $localTime",
+                text = "$location · $timeText",
                 style = QelloTheme.typography.caption1,
                 color = QelloTheme.colors.label.normal1,
                 modifier = Modifier.padding(top = QelloTheme.spacing.spacing4),
