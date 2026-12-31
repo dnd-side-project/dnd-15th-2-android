@@ -3,6 +3,7 @@ package com.qello.presentation.screen.splash
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.qello.domain.model.AppBootstrap
+import com.qello.domain.network.NetworkMonitor
 import com.qello.domain.repository.AppBootstrapRepository
 import com.qello.domain.repository.UserAccountRepository
 import com.qello.domain.result.AppError
@@ -17,6 +18,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -32,6 +35,7 @@ private val BOOTSTRAP_TIMEOUT = 5.seconds
 class SplashViewModel @Inject constructor(
     private val appBootstrapRepository: AppBootstrapRepository,
     private val userAccountRepository: UserAccountRepository,
+    private val networkMonitor: NetworkMonitor,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<SplashUiState>(SplashUiState.Loading)
@@ -42,8 +46,19 @@ class SplashViewModel @Inject constructor(
 
     private val pendingGuides = ArrayDeque<SplashUiState>()
 
+    /** 버전 정책을 확인하지 못해 진입을 막고 있다. 다시 확인하기 전에는 풀리지 않는다. */
+    private var isCheckFailed = false
+
+    /** 조회하는 사이에 연결이 복구됐다. 그 조회가 실패하면 복구를 놓치지 않도록 한 번 더 조회한다. */
+    private var isNetworkRestored = false
+
     init {
+        observeNetworkRestored()
         loadBootstrap()
+    }
+
+    fun onRetryClick() {
+        recheckIfFailed()
     }
 
     fun onUpdateLaterClick() {
@@ -74,8 +89,28 @@ class SplashViewModel @Inject constructor(
             .launchIn(viewModelScope)
     }
 
+    private fun observeNetworkRestored() {
+        networkMonitor.isOnline
+            .drop(1)
+            .filter { it }
+            .onEach {
+                isNetworkRestored = true
+                recheckIfFailed()
+            }
+            .launchIn(viewModelScope)
+    }
+
+    private fun recheckIfFailed() {
+        if (!isCheckFailed) return
+        isCheckFailed = false
+        // 저장된 정책으로 막고 있으면 다시 확인하는 동안에도 업데이트 안내를 유지한다
+        if (_uiState.value == SplashUiState.LoadFailed) _uiState.value = SplashUiState.Loading
+        loadBootstrap()
+    }
+
     @OptIn(FlowPreview::class)
     private fun loadBootstrap() {
+        isNetworkRestored = false
         appBootstrapRepository.getBootstrap()
             .asResult()
             .timeout(BOOTSTRAP_TIMEOUT)
@@ -90,12 +125,37 @@ class SplashViewModel @Inject constructor(
                         showNextGuide()
                     }
                     is AppResult.Error -> {
-                        Timber.w(result.error, "앱 시작 정보를 가져오지 못해 안내 없이 진입합니다.")
-                        showNextGuide()
+                        Timber.w(result.error, "앱 시작 정보를 가져오지 못해 진입을 보류합니다.")
+                        blockEntry()
                     }
                 }
             }
             .launchIn(viewModelScope)
+    }
+
+    /** 저장된 정책으로 업데이트가 필수면 업데이트를, 아니면 다시 시도를 안내한다. */
+    private fun blockEntry() {
+        appBootstrapRepository.getSavedRequiredUpdate()
+            .asResult()
+            .onEach { result ->
+                when (result) {
+                    AppResult.Loading -> Unit
+                    is AppResult.Success -> onCheckFailed(
+                        result.data?.let { SplashUiState.Update(it) } ?: SplashUiState.LoadFailed,
+                    )
+                    is AppResult.Error -> {
+                        Timber.w(result.error, "저장된 버전 정책을 읽지 못했습니다.")
+                        onCheckFailed(SplashUiState.LoadFailed)
+                    }
+                }
+            }
+            .launchIn(viewModelScope)
+    }
+
+    private fun onCheckFailed(blocked: SplashUiState) {
+        _uiState.value = blocked
+        isCheckFailed = true
+        if (isNetworkRestored) recheckIfFailed()
     }
 
     private fun shownNotice(noticeId: Long): SplashUiState.NoticePopup? =

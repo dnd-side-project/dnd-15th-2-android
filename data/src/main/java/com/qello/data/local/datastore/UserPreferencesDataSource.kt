@@ -8,8 +8,10 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.qello.data.di.UserPreferences
+import com.qello.domain.model.AppVersion
 import com.qello.domain.model.DeviceCredential
 import com.qello.domain.model.UserAccount
+import com.qello.domain.model.VersionPolicy
 import com.qello.domain.model.Withdrawal
 import com.qello.domain.result.AppError
 import kotlinx.coroutines.flow.Flow
@@ -127,6 +129,32 @@ class UserPreferencesDataSource @Inject constructor(
         }
     }
 
+    suspend fun getVersionPolicy(): VersionPolicy? {
+        val preferences = readPreferences()
+        return VersionPolicy(
+            minimumSupported = preferences[Keys.MINIMUM_SUPPORTED_VERSION]?.let(AppVersion::parseOrNull) ?: return null,
+            latest = preferences[Keys.LATEST_VERSION]?.let(AppVersion::parseOrNull) ?: return null,
+            storeUrl = preferences[Keys.STORE_URL] ?: return null,
+        )
+    }
+
+    /** 마지막으로 받은 버전 정책. 계정이 아니라 앱의 값이라 [clearAccount]에서 지우지 않는다. */
+    suspend fun saveVersionPolicy(policy: VersionPolicy) {
+        editPreferences { preferences ->
+            preferences[Keys.MINIMUM_SUPPORTED_VERSION] = policy.minimumSupported.toString()
+            preferences[Keys.LATEST_VERSION] = policy.latest.toString()
+            preferences[Keys.STORE_URL] = policy.storeUrl
+        }
+    }
+
+    suspend fun clearVersionPolicy() {
+        editPreferences { preferences ->
+            preferences.remove(Keys.MINIMUM_SUPPORTED_VERSION)
+            preferences.remove(Keys.LATEST_VERSION)
+            preferences.remove(Keys.STORE_URL)
+        }
+    }
+
     suspend fun clearAccount() {
         editPreferences { preferences ->
             preferences.remove(Keys.INSTALLATION_ID)
@@ -170,5 +198,8 @@ class UserPreferencesDataSource @Inject constructor(
         val FID = stringPreferencesKey("fid")
         val REGISTERED_FID = stringPreferencesKey("registeredFid")
         val HIDDEN_NOTICE_IDS = stringSetPreferencesKey("hiddenNoticeIds")
+        val MINIMUM_SUPPORTED_VERSION = stringPreferencesKey("minimumSupportedVersion")
+        val LATEST_VERSION = stringPreferencesKey("latestVersion")
+        val STORE_URL = stringPreferencesKey("storeUrl")
     }
 }
