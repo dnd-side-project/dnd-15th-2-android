@@ -4,6 +4,8 @@
     <string name="bottom_bar_sent_label">내가 보낸 질문</string>
     <string name="received_question_time">받은 시간 %1$s</string>
     <string name="sent_question_time">보낸 시간 %1$s</string>
+    <string name="sent_question_direction">%1$s으로 보냄</string>
+    <string name="sent_question_direction_and_time">%1$s · %2$s</string>
 
     <string name="question_suggest_button">질문 제안하기</string>
     <string name="navigate_home_button">홈으로 돌아가기</string>
@@ -70,6 +72,8 @@
     <string name="direction_north_west">북서쪽</string>
     <string name="direction_send_button">%1$s으로 질문 보내기</string>
     <string name="direction_finding_button">방향을 확인하고 있어요</string>
+    <string name="question_complete_send_title">%1$s으로 질문을 보냈어요!</string>
+    <string name="question_complete_send_title_without_direction">질문을 보냈어요!</string>
     <string name="direction_send_content_required">글을 작성하거나 사진을 추가해주세요.</string>
 
     <!-- Question compose -->

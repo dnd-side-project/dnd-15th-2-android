@@ -27,5 +27,9 @@ enum class CompassDirection(
             val index = ((normalized + SEGMENT_WIDTH_DEGREES / 2) / SEGMENT_WIDTH_DEGREES).toInt() % entries.size
             return entries[index]
         }
+
+        /** 값이 없거나 앱이 모르는 구간이면 임의의 방향 대신 null을 돌려준다. */
+        fun fromSegmentKey(segmentKey: String?): CompassDirection? =
+            entries.find { it.segmentKey == segmentKey }
     }
 }

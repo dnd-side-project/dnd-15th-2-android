@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.qello.presentation.R
+import com.qello.presentation.common.CompassDirection
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -22,9 +23,10 @@ data class QuestionCompleteContent(
 )
 
 @Composable
-fun QuestionCompleteType.toContent(): QuestionCompleteContent = when (this) {
+fun QuestionCompleteType.toContent(direction: CompassDirection?): QuestionCompleteContent = when (this) {
     QuestionCompleteType.SEND_QUESTION -> QuestionCompleteContent(
-        titleLine1 = "동쪽으로 질문을 보냈어요!",
+        titleLine1 = direction?.let { stringResource(R.string.question_complete_send_title, stringResource(it.labelRes)) }
+            ?: stringResource(R.string.question_complete_send_title_without_direction),
         titleLine2 = "곧 답변이 도착할 거예요",
         caption = "켈로에서 많은 사람들과 질문하며 알아가요",
         imageRes = R.drawable.img_flight,
