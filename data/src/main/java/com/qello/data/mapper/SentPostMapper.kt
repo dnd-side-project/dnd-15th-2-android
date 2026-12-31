@@ -15,7 +15,6 @@ internal fun SentPostCardResponse.toDomain(): SentPostCard = SentPostCard(
     bodyText = bodyText,
     media = media.map { it.toDomain() },
     coarseRegionCode = coarseRegionCode,
-    segmentKey = segmentKey,
     submittedAt = submittedAt,
     expiresAt = expiresAt,
     answerCount = answerCount,
