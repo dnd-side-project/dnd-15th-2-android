@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -69,8 +70,6 @@ fun SentQuestionListScreen(
             }
         }
     }
-
-    val filtered = uiState.cards.filter { !uiState.answeredOnly || it.answerCount > 0 }
 
     QelloBottomBarScaffold(
         selectedTab = HomeBottomBarTab.SENT,
@@ -150,7 +149,7 @@ fun SentQuestionListScreen(
                     }
                 }
 
-                if (filtered.isEmpty()) {
+                if (uiState.cards.isEmpty()) {
                     Box(
                         modifier = Modifier
                             .weight(1f)
@@ -158,39 +157,27 @@ fun SentQuestionListScreen(
                             .padding(bottom = 102.dp + 37.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_message),
-                                contentDescription = null,
-                                tint = QelloTheme.colors.label.assistive,
-                                modifier = Modifier.size(width = 65.dp, height = 51.2.dp),
-                            )
-
-                            Spacer(Modifier.height(QelloTheme.spacing.spacing20))
-
-                            QelloText(
-                                text = "보낸 질문이 없어요",
-                                style = QelloTheme.typography.caption2,
-                                color = QelloTheme.colors.label.assistive,
-                                modifier = Modifier.padding(horizontal = QelloTheme.spacing.spacing20),
-                            )
+                        when {
+                            uiState.isEndReached -> EmptyMessage()
+                            uiState.isLoadFailed -> LoadRetry(onRetryClick = viewModel::onRetryClick)
+                            !uiState.isLoading -> CircularProgressIndicator(color = QelloTheme.colors.label.assistive)
                         }
                     }
                 } else {
                     val listState = rememberLazyListState()
 
                     // LazyColumn은 보고 있던 카드에 위치를 맞춘다. 맨 위를 보고 있었다면 새로 추가된 카드가 보이게 한다.
-                    DisposableEffect(filtered.first().postId) {
+                    DisposableEffect(uiState.cards.first().postId) {
                         if (listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0) {
                             listState.requestScrollToItem(0)
                         }
                         onDispose { }
                     }
 
-                    LaunchedEffect(listState, filtered.size) {
+                    LaunchedEffect(listState, uiState.cards.size) {
                         snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
                             .collect { lastVisibleIndex ->
-                                if (lastVisibleIndex != null && lastVisibleIndex >= filtered.size - 3) {
+                                if (lastVisibleIndex != null && lastVisibleIndex >= uiState.cards.size - 3) {
                                     viewModel.loadMore()
                                 }
                             }
@@ -207,7 +194,7 @@ fun SentQuestionListScreen(
                         ),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        items(filtered, key = { it.postId }) { card ->
+                        items(uiState.cards, key = { it.postId }) { card ->
                             QelloQuestionCard(
                                 title = card.questionText,
                                 photo = card.media.firstOrNull(),
@@ -222,6 +209,15 @@ fun SentQuestionListScreen(
                                 onMoreClick = {},
                                 showMoreButton = false,
                             )
+                        }
+
+                        if (uiState.isLoadFailed) {
+                            item {
+                                LoadRetry(
+                                    onRetryClick = viewModel::onRetryClick,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
                         }
 
                         if (uiState.isLoadingMore) {
@@ -244,5 +240,52 @@ fun SentQuestionListScreen(
                 QelloLoadingOverlay()
             }
         }
+    }
+}
+
+@Composable
+private fun EmptyMessage() {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(
+            painter = painterResource(R.drawable.ic_message),
+            contentDescription = null,
+            tint = QelloTheme.colors.label.assistive,
+            modifier = Modifier.size(width = 65.dp, height = 51.2.dp),
+        )
+
+        Spacer(Modifier.height(QelloTheme.spacing.spacing20))
+
+        QelloText(
+            text = "보낸 질문이 없어요",
+            style = QelloTheme.typography.caption2,
+            color = QelloTheme.colors.label.assistive,
+            modifier = Modifier.padding(horizontal = QelloTheme.spacing.spacing20),
+        )
+    }
+}
+
+@Composable
+private fun LoadRetry(
+    onRetryClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier,
+    ) {
+        QelloText(
+            text = stringResource(R.string.sent_list_load_error),
+            style = QelloTheme.typography.caption2,
+            color = QelloTheme.colors.label.assistive,
+        )
+
+        QelloText(
+            text = stringResource(R.string.sent_list_load_retry),
+            style = QelloTheme.typography.caption2,
+            color = QelloTheme.colors.primary.normal,
+            modifier = Modifier
+                .clickable(role = Role.Button, onClick = onRetryClick)
+                .padding(QelloTheme.spacing.spacing12),
+        )
     }
 }
