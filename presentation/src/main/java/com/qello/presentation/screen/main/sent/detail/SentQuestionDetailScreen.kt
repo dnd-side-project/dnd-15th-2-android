@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -148,7 +149,7 @@ fun SentQuestionDetailScreen(
 
                 itemsIndexed(uiState.answers, key = { _, answer -> answer.answerId }) { index, answer ->
                     QelloCommentItem(
-                        username = answer.authorNickname,
+                        username = answer.authorNickname ?: stringResource(R.string.answer_author_withdrawn),
                         meta = "${answer.relativeTimeLabel} · ${answer.authorCoarseRegionCode.orEmpty()} · " +
                             answer.distanceLabel,
                         text = answer.bodyText,

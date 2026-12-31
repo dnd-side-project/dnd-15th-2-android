@@ -214,6 +214,9 @@
     <string name="notification_unavailable_expired">답변 시간이 지난 질문이에요.</string>
     <string name="notification_unavailable_default">지금은 볼 수 없는 글이에요.</string>
 
+    <!-- 답변 -->
+    <string name="answer_author_withdrawn">탈퇴한 사용자</string>
+
     <!-- 받은 질문 상세 -->
     <string name="received_detail_my_answer">내 답변</string>
     <string name="received_detail_answer_reviewing">검토 중</string>
