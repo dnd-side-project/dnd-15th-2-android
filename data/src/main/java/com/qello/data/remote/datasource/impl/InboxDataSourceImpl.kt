@@ -22,9 +22,8 @@ import javax.inject.Inject
 class InboxDataSourceImpl @Inject constructor(
     private val client: HttpClient,
 ) : InboxDataSource {
-    override suspend fun getInbox(category: String, directionSegmentKey: String?): InboxListingResponse =
+    override suspend fun getInbox(directionSegmentKey: String?): InboxListingResponse =
         client.get("direction/inbox") {
-            parameter("category", category)
             directionSegmentKey?.let { parameter("directionSegmentKey", it) }
         }.body<ApiResponse<InboxListingResponse>>().data
 

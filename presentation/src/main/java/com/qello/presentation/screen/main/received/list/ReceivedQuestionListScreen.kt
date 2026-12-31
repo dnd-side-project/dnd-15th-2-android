@@ -148,7 +148,7 @@ fun ReceivedQuestionListScreen(
                         .background(QelloTheme.colors.background.normalStrong),
                 )
 
-                if (uiState.chips.isNotEmpty()) {
+                if (uiState.showDirectionFilter) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -171,7 +171,9 @@ fun ReceivedQuestionListScreen(
                             )
                         }
                     }
+                }
 
+                if (uiState.showAnsweredFilter) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()

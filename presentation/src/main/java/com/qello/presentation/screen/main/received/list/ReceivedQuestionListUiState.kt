@@ -9,4 +9,6 @@ data class ReceivedQuestionListUiState(
     val selectedSegmentKey: String? = null,
     val answeredOnly: Boolean = false,
     val isLoading: Boolean = false,
+    val showDirectionFilter: Boolean = false,
+    val showAnsweredFilter: Boolean = false,
 )

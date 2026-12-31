@@ -2,8 +2,8 @@ package com.qello.presentation.screen.main.received.list
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.qello.domain.model.InboxCategory
 import com.qello.domain.model.InboxListing
+import com.qello.domain.model.PostRecipientStatus
 import com.qello.domain.model.ReportReason
 import com.qello.domain.repository.DirectionRepository
 import com.qello.domain.repository.InboxRepository
@@ -41,12 +41,20 @@ class ReceivedQuestionListViewModel @Inject constructor(
         answeredOnly,
         isLoading,
     ) { listing, selectedSegmentKey, answeredOnly, isLoading ->
+        // 칩은 미답변만 집계한다. 방향을 고른 채 칩이 비어도 '전체'로 돌아갈 수 있어야 한다.
+        val showDirectionFilter = listing.chips.isNotEmpty() || selectedSegmentKey != null
+
         ReceivedQuestionListUiState(
-            cards = listing.cards.map { it.toUiModel() },
+            // 서버는 답변 여부와 관계없이 전체를 돌려주므로 내 수신 상태로 거른다.
+            cards = listing.cards
+                .filter { (it.status == PostRecipientStatus.ANSWERED) == answeredOnly }
+                .map { it.toUiModel() },
             chips = listing.chips,
             selectedSegmentKey = selectedSegmentKey,
             answeredOnly = answeredOnly,
             isLoading = isLoading,
+            showDirectionFilter = showDirectionFilter,
+            showAnsweredFilter = showDirectionFilter || listing.cards.isNotEmpty(),
         )
     }.stateIn(
         scope = viewModelScope,
@@ -140,10 +148,9 @@ class ReceivedQuestionListViewModel @Inject constructor(
     }
 
     private fun load() {
-        val category = if (answeredOnly.value) InboxCategory.ANSWERED else InboxCategory.UNANSWERED
         val segmentKey = selectedSegmentKey.value
 
-        suspend { inboxRepository.getInbox(category, segmentKey) }
+        suspend { inboxRepository.getInbox(segmentKey) }
             .asFlow()
             .asResult()
             .onEach { result ->

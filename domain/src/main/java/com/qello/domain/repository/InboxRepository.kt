@@ -1,14 +1,11 @@
 package com.qello.domain.repository
 
-import com.qello.domain.model.InboxCategory
 import com.qello.domain.model.InboxDetail
 import com.qello.domain.model.InboxListing
 
 interface InboxRepository {
-    suspend fun getInbox(
-        category: InboxCategory,
-        directionSegmentKey: String? = null,
-    ): InboxListing
+    /** 만료 전 수신 목록을 답변 여부와 관계없이 모두 가져온다. 답변 여부는 카드의 status로 구분한다. */
+    suspend fun getInbox(directionSegmentKey: String? = null): InboxListing
 
     /** 수신함 항목을 조회하고, 서버에 최초 열람 상태를 기록한다. */
     suspend fun getInboxDetail(postRecipientId: Long): InboxDetail

@@ -3,7 +3,6 @@ package com.qello.data.repository
 import com.qello.data.mapper.toDomain
 import com.qello.data.remote.datasource.InboxDataSource
 import com.qello.data.remote.model.inbox.SubmitAnswerRequest
-import com.qello.domain.model.InboxCategory
 import com.qello.domain.model.InboxDetail
 import com.qello.domain.model.InboxListing
 import com.qello.domain.repository.InboxRepository
@@ -12,8 +11,8 @@ import javax.inject.Inject
 class InboxRepositoryImpl @Inject constructor(
     private val inboxDataSource: InboxDataSource,
 ) : InboxRepository {
-    override suspend fun getInbox(category: InboxCategory, directionSegmentKey: String?): InboxListing =
-        inboxDataSource.getInbox(category.name, directionSegmentKey).toDomain()
+    override suspend fun getInbox(directionSegmentKey: String?): InboxListing =
+        inboxDataSource.getInbox(directionSegmentKey).toDomain()
 
     override suspend fun getInboxDetail(postRecipientId: Long): InboxDetail =
         inboxDataSource.getDetail(postRecipientId).toDomain()
