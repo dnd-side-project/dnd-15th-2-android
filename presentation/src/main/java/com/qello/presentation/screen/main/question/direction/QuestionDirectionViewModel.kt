@@ -21,12 +21,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
-import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
 class QuestionDirectionViewModel @Inject constructor(
     private val directionRepository: DirectionRepository,
+    private val submissionKeys: QuestionSubmissionKeys,
 ) : ViewModel() {
     private val isSending = MutableStateFlow(false)
 
@@ -51,15 +51,24 @@ class QuestionDirectionViewModel @Inject constructor(
             return
         }
 
+        val submission = QuestionSubmission(
+            approvedQuestionId = approvedQuestionId,
+            // TODO: 방향 구획 체계가 여러 개 운영되면 실제 활성 스킴 조회로 교체
+            schemeId = SCHEME_ID_TEMP,
+            segmentKey = segmentKey,
+            bodyText = bodyText.ifBlank { null },
+            mediaIds = listOfNotNull(mediaId),
+        )
+        val idempotencyKey = submissionKeys.keyFor(submission)
+
         suspend {
             directionRepository.submitDirectionPost(
-                approvedQuestionId = approvedQuestionId,
-                // TODO: 방향 구획 체계가 여러 개 운영되면 실제 활성 스킴 조회로 교체
-                schemeId = SCHEME_ID_TEMP,
-                segmentKey = segmentKey,
-                bodyText = bodyText.ifBlank { null },
-                mediaIds = listOfNotNull(mediaId),
-                idempotencyKey = UUID.randomUUID().toString(),
+                approvedQuestionId = submission.approvedQuestionId,
+                schemeId = submission.schemeId,
+                segmentKey = submission.segmentKey,
+                bodyText = submission.bodyText,
+                mediaIds = submission.mediaIds,
+                idempotencyKey = idempotencyKey,
             )
         }
             .asFlow()
@@ -69,6 +78,7 @@ class QuestionDirectionViewModel @Inject constructor(
                     AppResult.Loading -> isSending.value = true
 
                     is AppResult.Success -> {
+                        submissionKeys.onConfirmed(submission)
                         _sideEffect.send(QuestionDirectionSideEffect.NavigateToComplete(segmentKey))
                         // 화면 전환(페이드)이 끝나기 전에 로딩 화면을 내리면 이전 화면이 잠깐 비쳐 깜빡이므로, 전환이 끝난 뒤에 내린다
                         delay(NAVIGATION_TRANSITION_MILLIS)
