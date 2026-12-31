@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -45,6 +46,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.qello.presentation.R
 import com.qello.presentation.designsystem.component.bottomsheet.QelloMoreBottomSheet
@@ -61,6 +63,9 @@ import com.qello.presentation.designsystem.theme.QelloTheme
 import com.qello.presentation.model.asString
 import kotlinx.coroutines.launch
 
+/** 목록의 첫 항목은 질문이고, 검토 중인 내 답변이 바로 뒤에 온다. */
+private const val PENDING_ANSWER_INDEX = 1
+
 @Composable
 fun ReceivedQuestionDetailScreen(
     questionId: Int,
@@ -75,6 +80,8 @@ fun ReceivedQuestionDetailScreen(
     val coroutineScope = rememberCoroutineScope()
     val hideSnackbarHostState = remember { SnackbarHostState() }
 
+    val listState = rememberLazyListState()
+
     var commentInput by remember { mutableStateOf("") }
 
     var showPostMoreSheet by remember { mutableStateOf(false) }
@@ -84,6 +91,16 @@ fun ReceivedQuestionDetailScreen(
 
     LaunchedEffect(questionId) {
         viewModel.load(questionId.toLong())
+    }
+
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onScreenResumed()
+        onPauseOrDispose { viewModel.onScreenPaused() }
+    }
+
+    // 질문 사진이 길면 답변이 화면 밖에 있으므로, 접수된 답변이 보이게 옮긴다
+    LaunchedEffect(uiState.pendingAnswer?.answerId) {
+        if (uiState.pendingAnswer != null) listState.animateScrollToItem(PENDING_ANSWER_INDEX)
     }
 
     LaunchedEffect(Unit) {
@@ -140,6 +157,7 @@ fun ReceivedQuestionDetailScreen(
             }
 
             LazyColumn(
+                state = listState,
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(
                     bottom = QelloTheme.spacing.spacing20,
@@ -202,6 +220,18 @@ fun ReceivedQuestionDetailScreen(
                     )
                 }
 
+                uiState.pendingAnswer?.let { pendingAnswer ->
+                    item(key = pendingAnswer.answerId) {
+                        PendingAnswerItem(
+                            pendingAnswer = pendingAnswer,
+                            onRefreshClick = viewModel::onPendingAnswerRefresh,
+                            modifier = Modifier
+                                .padding(horizontal = QelloTheme.spacing.spacing20)
+                                .padding(top = QelloTheme.spacing.spacing12),
+                        )
+                    }
+                }
+
                 itemsIndexed(uiState.answers, key = { _, answer -> answer.answerId }) { index, answer ->
                     QelloCommentItem(
                         username = answer.authorNickname,
@@ -217,7 +247,7 @@ fun ReceivedQuestionDetailScreen(
                         onTranslateClick = {},
                         modifier = Modifier
                             .padding(horizontal = QelloTheme.spacing.spacing20)
-                            .padding(top = if (index == 0) QelloTheme.spacing.spacing12 else QelloTheme.spacing.spacing20),
+                            .padding(top = if (index == 0 && uiState.pendingAnswer == null) QelloTheme.spacing.spacing12 else QelloTheme.spacing.spacing20),
                     )
                 }
             }

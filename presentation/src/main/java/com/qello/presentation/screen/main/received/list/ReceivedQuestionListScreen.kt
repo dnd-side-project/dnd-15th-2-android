@@ -39,6 +39,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.qello.presentation.R
 import com.qello.presentation.designsystem.component.bottombar.HomeBottomBarTab
@@ -74,6 +75,11 @@ fun ReceivedQuestionListScreen(
     var moreCard by remember { mutableStateOf<InboxCardUiModel?>(null) }
     var reportTargetId by remember { mutableStateOf<Long?>(null) }
     var showReportComplete by remember { mutableStateOf(false) }
+
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onScreenResumed()
+        onPauseOrDispose { }
+    }
 
     LaunchedEffect(Unit) {
         viewModel.sideEffect.collect { effect ->

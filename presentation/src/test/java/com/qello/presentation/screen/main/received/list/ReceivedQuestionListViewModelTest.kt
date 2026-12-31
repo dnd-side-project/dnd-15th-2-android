@@ -10,6 +10,7 @@ import com.qello.domain.model.ReportReason
 import com.qello.domain.model.ReportReceipt
 import com.qello.domain.repository.DirectionRepository
 import com.qello.presentation.testing.MainDispatcherRule
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.plus
@@ -128,6 +129,44 @@ class ReceivedQuestionListViewModelTest {
         assertTrue(state.cards.isEmpty())
         assertFalse(state.showDirectionFilter)
         assertFalse(state.showAnsweredFilter)
+    }
+
+    @Test
+    fun `화면으로 돌아오면 고른 방향의 최신 목록을 보여준다`() = runTest {
+        inboxRepository.listing = mixedListing()
+        val viewModel = createViewModel()
+        viewModel.onSegmentSelected(EAST.segmentKey)
+        inboxRepository.listing = InboxListing(
+            cards = listOf(card(id = 3, status = PostRecipientStatus.OPENED, answerCount = 1)),
+            chips = listOf(EAST),
+        )
+
+        viewModel.onScreenResumed()
+
+        assertEquals(listOf(1L), viewModel.uiState.value.cards.map { it.answerCount })
+        assertEquals(EAST.segmentKey, inboxRepository.requestedSegmentKeys.last())
+    }
+
+    @Test
+    fun `첫 조회 중에는 화면이 보여도 다시 조회하지 않는다`() = runTest {
+        inboxRepository.gate = CompletableDeferred()
+        val viewModel = createViewModel()
+
+        viewModel.onScreenResumed()
+
+        assertEquals(1, inboxRepository.requestedSegmentKeys.size)
+    }
+
+    @Test
+    fun `돌아와서 하는 조회는 로딩으로 화면을 가리지 않는다`() = runTest {
+        inboxRepository.listing = mixedListing()
+        val viewModel = createViewModel()
+        inboxRepository.gate = CompletableDeferred()
+
+        viewModel.onScreenResumed()
+
+        assertEquals(2, inboxRepository.requestedSegmentKeys.size)
+        assertFalse(viewModel.uiState.value.isLoading)
     }
 
     private fun mixedListing() = InboxListing(

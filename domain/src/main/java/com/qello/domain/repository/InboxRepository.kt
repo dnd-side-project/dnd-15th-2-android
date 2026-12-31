@@ -10,13 +10,16 @@ interface InboxRepository {
     /** 수신함 항목을 조회하고, 서버에 최초 열람 상태를 기록한다. */
     suspend fun getInboxDetail(postRecipientId: Long): InboxDetail
 
-    /** 내가 받은 질문에 답변한다. 한 질문에는 한 번만 답할 수 있다. */
+    /**
+     * 내가 받은 질문에 답변하고 접수된 답변의 식별자를 돌려준다. 한 질문에는 한 번만 답할 수 있다.
+     * 접수는 공개가 아니다. 서버 검토를 통과한 뒤에야 답변 목록과 답변 수에 나타난다.
+     */
     suspend fun submitAnswer(
         postRecipientId: Long,
         bodyText: String,
         mediaIds: List<Long> = emptyList(),
         idempotencyKey: String,
-    )
+    ): Long
 
     /** 수신함에서 "글 숨기기": 해당 항목을 넘김 처리해 목록에서 사라지게 한다. */
     suspend fun skipInboxItem(postRecipientId: Long)
