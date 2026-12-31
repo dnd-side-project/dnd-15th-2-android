@@ -41,6 +41,7 @@ class ReceivedQuestionDetailViewModelTest {
 
     /** 서버에 공개된 답변. 답변 수도 서버처럼 여기서 센다. */
     private var published = emptyList<Answer>()
+    private var status = PostRecipientStatus.OPENED
     private var answersError: AppError? = null
     private var answerRequests = 0
 
@@ -240,11 +241,136 @@ class ReceivedQuestionDetailViewModelTest {
         assertFalse(viewModel.state.isLoading)
     }
 
+    /** 테스트가 원하는 시점에 접수 결과를 정하고, 요청마다 보낸 멱등 키를 모은다. */
+    private fun stubSubmit(keys: MutableList<String> = mutableListOf()): MutableList<CompletableDeferred<Long>> {
+        val requests = mutableListOf<CompletableDeferred<Long>>()
+        coEvery { inboxRepository.submitAnswer(RECIPIENT_ID, any(), any(), capture(keys)) } coAnswers {
+            CompletableDeferred<Long>().also { requests += it }.await()
+        }
+        return requests
+    }
+
+    private fun networkError() = AppError.Network(IOException())
+
+    @Test
+    fun `전송 중에 여러 번 눌러도 한 번만 요청한다`() = runTest {
+        val requests = stubSubmit()
+        val viewModel = createViewModel()
+
+        repeat(3) { viewModel.onAnswerSubmit("비가 와요") }
+
+        assertEquals(1, requests.size)
+        assertTrue(viewModel.state.isSubmittingAnswer)
+        assertFalse(viewModel.state.canWriteAnswer)
+    }
+
+    @Test
+    fun `검토 중에는 다시 전송하지 않는다`() = runTest {
+        val requests = stubSubmit()
+        val viewModel = createViewModel()
+        viewModel.onAnswerSubmit("비가 와요")
+        requests.single().complete(MY_ANSWER_ID)
+
+        viewModel.onAnswerSubmit("또 와요")
+
+        assertEquals(1, requests.size)
+        assertFalse(viewModel.state.isSubmittingAnswer)
+        assertFalse(viewModel.state.canWriteAnswer)
+    }
+
+    @Test
+    fun `이미 답변한 질문에는 전송하지 않는다`() = runTest {
+        val requests = stubSubmit()
+        status = PostRecipientStatus.ANSWERED
+        val viewModel = createViewModel()
+
+        viewModel.onAnswerSubmit("비가 와요")
+
+        assertTrue(requests.isEmpty())
+        assertTrue(viewModel.state.isAnswered)
+        assertFalse(viewModel.state.canWriteAnswer)
+    }
+
+    @Test
+    fun `상세를 불러오기 전에는 답변을 쓸 수 없다`() = runTest {
+        assertFalse(ReceivedQuestionDetailUiState(isLoading = true).canWriteAnswer)
+    }
+
+    @Test
+    fun `공개가 늦어지면 다시 답변할 수 있다`() = runTest {
+        val requests = stubSubmit()
+        val viewModel = createViewModel()
+        viewModel.onAnswerSubmit("비가 와요")
+        requests.single().complete(MY_ANSWER_ID)
+        advanceTimeBy(1.minutes)
+        assertTrue(viewModel.state.canWriteAnswer)
+
+        viewModel.onAnswerSubmit("다시 써요")
+        requests.last().complete(OTHER_ANSWER_ID)
+
+        assertEquals(PendingAnswerUiModel(OTHER_ANSWER_ID, "다시 써요"), viewModel.state.pendingAnswer)
+    }
+
+    @Test
+    fun `전송에 실패하면 잠금을 풀고 같은 글은 같은 키로 재시도한다`() = runTest {
+        val keys = mutableListOf<String>()
+        val requests = stubSubmit(keys)
+        val viewModel = createViewModel()
+        viewModel.onAnswerSubmit("비가 와요")
+        requests.single().completeExceptionally(networkError())
+        assertFalse(viewModel.state.isSubmittingAnswer)
+        assertTrue(viewModel.state.canWriteAnswer)
+
+        viewModel.onAnswerSubmit("비가 와요 ")
+
+        assertEquals(2, keys.size)
+        assertEquals(1, keys.toSet().size)
+    }
+
+    @Test
+    fun `글을 바꿔 재시도하면 새 키를 쓴다`() = runTest {
+        val keys = mutableListOf<String>()
+        val requests = stubSubmit(keys)
+        val viewModel = createViewModel()
+        viewModel.onAnswerSubmit("비가 와요")
+        requests.single().completeExceptionally(networkError())
+
+        viewModel.onAnswerSubmit("눈이 와요")
+
+        assertEquals(2, keys.toSet().size)
+    }
+
+    @Test
+    fun `접수된 뒤에는 같은 글이라도 새 키를 쓴다`() = runTest {
+        val keys = mutableListOf<String>()
+        val requests = stubSubmit(keys)
+        val viewModel = createViewModel()
+        viewModel.onAnswerSubmit("비가 와요")
+        requests.single().complete(MY_ANSWER_ID)
+        advanceTimeBy(1.minutes)
+
+        viewModel.onAnswerSubmit("비가 와요")
+
+        assertEquals(2, keys.toSet().size)
+    }
+
+    @Test
+    fun `300자까지만 전송한다`() = runTest {
+        val requests = stubSubmit()
+        val viewModel = createViewModel()
+
+        viewModel.onAnswerSubmit("가".repeat(301))
+        assertTrue(requests.isEmpty())
+
+        viewModel.onAnswerSubmit(" " + "😀".repeat(300) + " ")
+        assertEquals(1, requests.size)
+    }
+
     private fun detail(answerCount: Long) = InboxDetail(
         card = InboxCard(
             postRecipientId = RECIPIENT_ID,
             postId = POST_ID,
-            status = PostRecipientStatus.OPENED,
+            status = status,
             questionText = "질문",
             bodyText = null,
             media = emptyList(),

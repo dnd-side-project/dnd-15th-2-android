@@ -22,9 +22,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -41,7 +39,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -57,6 +54,7 @@ import com.qello.presentation.designsystem.component.button.QelloMoreButton
 import com.qello.presentation.designsystem.component.button.QelloShareButton
 import com.qello.presentation.designsystem.component.image.QelloFeedImage
 import com.qello.presentation.designsystem.component.image.QelloCommentItem
+import com.qello.presentation.designsystem.component.loading.QelloLoadingOverlay
 import com.qello.presentation.designsystem.component.text.QelloText
 import com.qello.presentation.designsystem.theme.QelloColorPalette
 import com.qello.presentation.designsystem.theme.QelloTheme
@@ -252,83 +250,16 @@ fun ReceivedQuestionDetailScreen(
                 }
             }
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = QelloTheme.spacing.spacing20, vertical = QelloTheme.spacing.spacing24),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(QelloTheme.spacing.spacing8),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(QelloTheme.iconSize.size40)
-                        .clip(CircleShape)
-                        .background(QelloColorPalette.Navy20)
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                        ) {},
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_plus),
-                        contentDescription = null,
-                        tint = QelloTheme.colors.label.assistive,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
+            AnswerInputBar(
+                value = commentInput,
+                onValueChange = { commentInput = it },
+                uiState = uiState,
+                onSubmit = { viewModel.onAnswerSubmit(commentInput) },
+            )
+        }
 
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(40.dp)
-                        .clip(RoundedCornerShape(QelloTheme.radius.radius20))
-                        .background(QelloColorPalette.Navy20)
-                        .padding(start = 18.dp, end = QelloTheme.spacing.spacing8),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(QelloTheme.spacing.spacing8),
-                ) {
-                    Box(modifier = Modifier.weight(1f)) {
-                        if (commentInput.isEmpty()) {
-                            QelloText(
-                                text = "답변을 보내보세요!",
-                                style = QelloTheme.typography.caption1,
-                                color = QelloTheme.textFieldColors.label.default,
-                            )
-                        }
-
-                        BasicTextField(
-                            value = commentInput,
-                            onValueChange = { commentInput = it },
-                            modifier = Modifier.fillMaxWidth(),
-                            textStyle = QelloTheme.typography.body2.copy(color = QelloTheme.textFieldColors.label.active),
-                            cursorBrush = SolidColor(QelloTheme.textFieldColors.label.active),
-                            singleLine = true,
-                        )
-                    }
-
-                    if (commentInput.isNotEmpty()) {
-                        Box(
-                            modifier = Modifier
-                                .size(28.dp)
-                                .clip(CircleShape)
-                                .background(QelloColorPalette.Navy10)
-                                .clickable(
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    indication = null,
-                                ) { viewModel.onAnswerSubmit(commentInput) },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_arrow),
-                                contentDescription = null,
-                                tint = QelloColorPalette.Neutral100,
-                                modifier = Modifier.size(width = 10.dp, height = 15.dp),
-                            )
-                        }
-                    }
-                }
-            }
+        if (uiState.isLoading) {
+            QelloLoadingOverlay()
         }
 
         if (showReportComplete) {
