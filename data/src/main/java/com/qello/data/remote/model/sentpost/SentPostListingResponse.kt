@@ -16,7 +16,6 @@ data class SentPostCardResponse(
     val bodyText: String? = null,
     val media: List<FeedMediaResponse> = emptyList(),
     val coarseRegionCode: String? = null,
-    val segmentKey: String? = null,
     val submittedAt: String,
     val expiresAt: String,
     val answerCount: Long,

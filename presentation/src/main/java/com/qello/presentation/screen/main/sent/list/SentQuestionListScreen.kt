@@ -193,16 +193,11 @@ fun SentQuestionListScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         items(filtered, key = { it.postId }) { card ->
-                            val sentTime = stringResource(R.string.sent_question_time, card.localTimeLabel)
-                            val sentDirection = card.direction?.let {
-                                stringResource(R.string.sent_question_direction, stringResource(it.labelRes))
-                            }
-
                             QelloQuestionCard(
                                 title = card.questionText,
                                 photo = card.media.firstOrNull(),
                                 location = card.coarseRegionCode.orEmpty(),
-                                timeText = sentDirection?.let { stringResource(R.string.sent_question_direction_and_time, it, sentTime) } ?: sentTime,
+                                timeText = stringResource(R.string.sent_question_time, card.localTimeLabel),
                                 commentCount = card.answerCount.toInt(),
                                 likeCount = card.reactionCount.toInt(),
                                 postedAt = card.postedAtLabel,
