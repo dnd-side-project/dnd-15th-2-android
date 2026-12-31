@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.qello.presentation.R
 import com.qello.presentation.common.shareImage
 import com.qello.presentation.designsystem.component.button.QelloBackButton
 import com.qello.presentation.designsystem.component.button.QelloLargeButton
@@ -147,7 +149,7 @@ private fun ShareAnswerItem(answer: AnswerUiModel, modifier: Modifier = Modifier
 
         Column(modifier = Modifier.weight(1f).padding(start = QelloTheme.spacing.spacing12)) {
             QelloText(
-                text = answer.authorNickname,
+                text = answer.authorNickname ?: stringResource(R.string.answer_author_withdrawn),
                 style = QelloTheme.typography.caption2,
                 color = QelloTheme.colors.label.strong,
             )

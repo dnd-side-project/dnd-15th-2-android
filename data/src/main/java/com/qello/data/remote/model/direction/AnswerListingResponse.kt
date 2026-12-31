@@ -12,7 +12,8 @@ data class AnswerListingResponse(
 @Serializable
 data class AnswerResponse(
     val answerId: Long,
-    val authorNickname: String,
+    /** 작성자가 탈퇴했으면 null이다. */
+    val authorNickname: String? = null,
     val authorCoarseRegionCode: String? = null,
     val bodyText: String,
     val media: List<FeedMediaResponse> = emptyList(),
