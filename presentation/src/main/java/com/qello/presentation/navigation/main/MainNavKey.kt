@@ -28,6 +28,8 @@ sealed interface MainNavKey : NavKey {
     @Serializable
     data class QuestionComplete(
         val type: QuestionCompleteType,
+        /** 질문을 보낸 방향. 질문 제안처럼 방향이 없는 완료 화면에서는 null이다. */
+        val segmentKey: String? = null,
     ) : MainNavKey
 
     @Serializable

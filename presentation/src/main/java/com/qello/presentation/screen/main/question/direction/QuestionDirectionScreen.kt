@@ -40,7 +40,7 @@ fun QuestionDirectionScreen(
     mediaId: Long?,
     approvedQuestionId: Long,
     onBack: () -> Unit,
-    onSendComplete: () -> Unit,
+    onSendComplete: (segmentKey: String) -> Unit,
     showSnackbar: suspend (message: String) -> Unit,
     viewModel: QuestionDirectionViewModel = hiltViewModel(),
 ) {
@@ -50,7 +50,7 @@ fun QuestionDirectionScreen(
     LaunchedEffect(Unit) {
         viewModel.sideEffect.collect { effect ->
             when (effect) {
-                QuestionDirectionSideEffect.NavigateToComplete -> onSendComplete()
+                is QuestionDirectionSideEffect.NavigateToComplete -> onSendComplete(effect.segmentKey)
                 is QuestionDirectionSideEffect.ShowSnackbar -> showSnackbar(effect.message.asString(resources))
             }
         }

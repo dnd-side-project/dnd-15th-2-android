@@ -58,7 +58,7 @@ class QuestionDirectionViewModel @Inject constructor(
                     AppResult.Loading -> isSending.value = true
 
                     is AppResult.Success -> {
-                        _sideEffect.send(QuestionDirectionSideEffect.NavigateToComplete)
+                        _sideEffect.send(QuestionDirectionSideEffect.NavigateToComplete(segmentKey))
                         // 화면 전환(페이드)이 끝나기 전에 로딩 화면을 내리면 이전 화면이 잠깐 비쳐 깜빡이므로, 전환이 끝난 뒤에 내린다
                         delay(NAVIGATION_TRANSITION_MILLIS)
                         isSending.value = false

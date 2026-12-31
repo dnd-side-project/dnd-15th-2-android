@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -107,6 +108,15 @@ fun SentQuestionDetailScreen(
                         if (!card?.bodyText.isNullOrBlank()) {
                             QelloText(
                                 text = card.bodyText,
+                                style = QelloTheme.typography.caption1,
+                                color = QelloTheme.colors.label.normal1,
+                                modifier = Modifier.padding(top = QelloTheme.spacing.spacing4),
+                            )
+                        }
+
+                        card?.direction?.let { direction ->
+                            QelloText(
+                                text = stringResource(R.string.sent_question_direction, stringResource(direction.labelRes)),
                                 style = QelloTheme.typography.caption1,
                                 color = QelloTheme.colors.label.normal1,
                                 modifier = Modifier.padding(top = QelloTheme.spacing.spacing4),

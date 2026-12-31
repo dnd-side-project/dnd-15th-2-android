@@ -2,6 +2,7 @@ package com.qello.presentation.navigation.main
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.qello.presentation.common.CompassDirection
 import com.qello.presentation.navigation.Navigator
 import com.qello.presentation.screen.main.MainScreen
 import com.qello.presentation.screen.main.notification.NotificationDestination
@@ -64,8 +65,10 @@ fun EntryProviderScope<NavKey>.mainEntries(
             mediaId = key.mediaId,
             approvedQuestionId = key.approvedQuestionId,
             onBack = { navigator.goBack() },
-            onSendComplete = {
-                navigator.navigate(MainNavKey.QuestionComplete(type = QuestionCompleteType.SEND_QUESTION))
+            onSendComplete = { segmentKey ->
+                navigator.navigate(
+                    MainNavKey.QuestionComplete(type = QuestionCompleteType.SEND_QUESTION, segmentKey = segmentKey),
+                )
             },
             showSnackbar = showSnackbar,
         )
@@ -154,7 +157,7 @@ fun EntryProviderScope<NavKey>.mainEntries(
     }
 
     entry<MainNavKey.QuestionComplete> { key ->
-        val content = key.type.toContent()
+        val content = key.type.toContent(direction = CompassDirection.fromSegmentKey(key.segmentKey))
         // null이면 홈으로 이동한다
         val (primaryDestination, secondaryDestination) = when (key.type) {
             QuestionCompleteType.SEND_QUESTION -> MainNavKey.SentQuestionList to null
