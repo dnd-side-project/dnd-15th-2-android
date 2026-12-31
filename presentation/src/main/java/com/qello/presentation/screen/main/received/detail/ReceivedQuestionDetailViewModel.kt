@@ -8,12 +8,15 @@ import com.qello.domain.model.InboxDetail
 import com.qello.domain.model.ReportReason
 import com.qello.domain.repository.DirectionRepository
 import com.qello.domain.repository.InboxRepository
+import com.qello.domain.repository.MediaRepository
 import com.qello.domain.result.AppError
 import com.qello.domain.result.AppResult
 import com.qello.domain.result.asResult
 import com.qello.domain.validation.AnswerBody
+import com.qello.presentation.R
 import com.qello.presentation.mapper.toUiMessage
 import com.qello.presentation.mapper.toUiModel
+import com.qello.presentation.model.UiMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -35,6 +38,7 @@ import javax.inject.Inject
 class ReceivedQuestionDetailViewModel @Inject constructor(
     private val inboxRepository: InboxRepository,
     private val directionRepository: DirectionRepository,
+    private val mediaRepository: MediaRepository,
 ) : ViewModel() {
     private val uiStateFlow = MutableStateFlow(ReceivedQuestionDetailUiState())
     val uiState: StateFlow<ReceivedQuestionDetailUiState> = uiStateFlow.stateIn(
@@ -51,6 +55,8 @@ class ReceivedQuestionDetailViewModel @Inject constructor(
     private var answers: List<Answer> = emptyList()
 
     private var unconfirmedSubmission: AnswerSubmission? = null
+
+    private var photoUploadJob: Job? = null
 
     private var isScreenResumed = false
     private var remainingPublicationChecks = 0
@@ -110,11 +116,13 @@ class ReceivedQuestionDetailViewModel @Inject constructor(
         val body = AnswerBody.normalize(bodyText)
         if (body.isEmpty() || AnswerBody.length(body) > AnswerBody.MAX_LENGTH) return
         if (!uiStateFlow.value.canWriteAnswer) return
+        val photo = uiStateFlow.value.answerPhoto
+        if (photo?.isUploading == true) return
         val postRecipientId = loadedPostRecipientId ?: return
 
-        // 접수됐지만 응답만 받지 못했을 수 있다. 같은 글은 같은 키로 보내야 서버가 기존 결과를 돌려준다
-        val submission = unconfirmedSubmission?.takeIf { it.body == body }
-            ?: AnswerSubmission(body = body, idempotencyKey = UUID.randomUUID().toString())
+        // 접수됐지만 응답만 받지 못했을 수 있다. 같은 글과 사진은 같은 키로 보내야 서버가 기존 결과를 돌려준다
+        val submission = unconfirmedSubmission?.takeIf { it.body == body && it.photo == photo }
+            ?: AnswerSubmission(body = body, photo = photo, idempotencyKey = UUID.randomUUID().toString())
         unconfirmedSubmission = submission
         uiStateFlow.value = uiStateFlow.value.copy(isSubmittingAnswer = true)
 
@@ -122,6 +130,7 @@ class ReceivedQuestionDetailViewModel @Inject constructor(
             inboxRepository.submitAnswer(
                 postRecipientId = postRecipientId,
                 bodyText = submission.body,
+                mediaIds = listOfNotNull(submission.photo?.mediaId),
                 idempotencyKey = submission.idempotencyKey,
             )
         }
@@ -133,7 +142,7 @@ class ReceivedQuestionDetailViewModel @Inject constructor(
 
                     is AppResult.Success -> {
                         unconfirmedSubmission = null
-                        onAnswerAccepted(answerId = result.data, bodyText = submission.body)
+                        onAnswerAccepted(answerId = result.data, submission = submission)
                         _sideEffect.send(ReceivedQuestionDetailSideEffect.AnswerSubmitted)
                     }
 
@@ -146,13 +155,62 @@ class ReceivedQuestionDetailViewModel @Inject constructor(
             .launchIn(viewModelScope)
     }
 
-    private fun onAnswerAccepted(answerId: Long, bodyText: String) {
+    private fun onAnswerAccepted(answerId: Long, submission: AnswerSubmission) {
         uiStateFlow.value = uiStateFlow.value.copy(
-            pendingAnswer = PendingAnswerUiModel(answerId = answerId, bodyText = bodyText),
+            pendingAnswer = PendingAnswerUiModel(
+                answerId = answerId,
+                bodyText = submission.body,
+                photoUri = submission.photo?.uri,
+            ),
+            answerPhoto = null,
             isSubmittingAnswer = false,
         )
         remainingPublicationChecks = MAX_PUBLICATION_CHECKS
         checkPublicationWhileResumed()
+    }
+
+    fun onAnswerPhotoPicked(uri: String) {
+        if (!uiStateFlow.value.canWriteAnswer) return
+
+        // 이전 사진의 응답이 늦게 도착해 새 사진의 상태를 덮지 않게 한다
+        photoUploadJob?.cancel()
+        setAnswerPhoto(AnswerPhotoUiModel(uri))
+
+        photoUploadJob = mediaRepository.uploadImage(uri)
+            .asResult()
+            .onEach { result ->
+                when (result) {
+                    AppResult.Loading -> Unit
+
+                    is AppResult.Success -> {
+                        if (result.data.isReady) {
+                            setAnswerPhoto(AnswerPhotoUiModel(uri, result.data.mediaId))
+                        } else {
+                            discardAnswerPhoto(UiMessage.Resource(R.string.question_compose_photo_rejected))
+                        }
+                    }
+
+                    is AppResult.Error -> discardAnswerPhoto(result.error.toUiMessage())
+                }
+            }
+            .launchIn(viewModelScope)
+    }
+
+    fun onAnswerPhotoRemoved() {
+        if (!uiStateFlow.value.canWriteAnswer) return
+
+        photoUploadJob?.cancel()
+        setAnswerPhoto(null)
+    }
+
+    /** 첨부할 수 없는 사진을 화면에서 지우고 이유를 안내한다. */
+    private suspend fun discardAnswerPhoto(message: UiMessage) {
+        setAnswerPhoto(null)
+        _sideEffect.send(ReceivedQuestionDetailSideEffect.ShowSnackbar(message))
+    }
+
+    private fun setAnswerPhoto(photo: AnswerPhotoUiModel?) {
+        uiStateFlow.value = uiStateFlow.value.copy(answerPhoto = photo)
     }
 
     fun onScreenResumed() {
@@ -380,7 +438,11 @@ class ReceivedQuestionDetailViewModel @Inject constructor(
     }
 
     /** 접수를 확인하지 못한 전송. */
-    private data class AnswerSubmission(val body: String, val idempotencyKey: String)
+    private data class AnswerSubmission(
+        val body: String,
+        val photo: AnswerPhotoUiModel?,
+        val idempotencyKey: String,
+    )
 
     private companion object {
         const val STOP_TIMEOUT_MILLIS = 5_000L
