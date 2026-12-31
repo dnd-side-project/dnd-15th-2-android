@@ -6,7 +6,7 @@ import com.qello.data.remote.model.inbox.InboxDetailResponse
 import com.qello.data.remote.model.inbox.InboxListingResponse
 
 interface InboxDataSource {
-    suspend fun getInbox(category: String, directionSegmentKey: String?): InboxListingResponse
+    suspend fun getInbox(directionSegmentKey: String?): InboxListingResponse
 
     suspend fun getDetail(postRecipientId: Long): InboxDetailResponse
 
