@@ -2,6 +2,7 @@ package com.qello.presentation.screen.main.question.direction
 
 import app.cash.turbine.test
 import com.qello.domain.repository.DirectionRepository
+import com.qello.domain.result.AppError
 import com.qello.presentation.R
 import com.qello.presentation.model.UiMessage
 import com.qello.presentation.testing.MainDispatcherRule
@@ -11,8 +12,10 @@ import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Rule
 import org.junit.Test
+import java.io.IOException
 
 class QuestionDirectionViewModelTest {
     @get:Rule
@@ -23,7 +26,9 @@ class QuestionDirectionViewModelTest {
     }
 
     // MainDispatcherRule이 적용된 뒤에 만들어야 viewModelScope가 테스트 디스패처에서 돈다
-    private val viewModel by lazy { QuestionDirectionViewModel(directionRepository) }
+    private val viewModel by lazy { createViewModel() }
+
+    private val submissionKeys = QuestionSubmissionKeys()
 
     @Test
     fun `글과 사진이 모두 없으면 보내지 않고 안내한다`() = runTest {
@@ -64,11 +69,87 @@ class QuestionDirectionViewModelTest {
         verifySent(times = 1)
     }
 
-    private fun send(bodyText: String, mediaId: Long?) = viewModel.onSendClick(
+    @Test
+    fun `전송에 실패한 뒤 같은 내용을 다시 보내면 같은 키를 쓴다`() = runTest {
+        val keys = recordKeys(failures = 2)
+
+        repeat(3) { send(bodyText = "본문", mediaId = 7L) }
+
+        assertEquals(3, keys.size)
+        assertEquals(1, keys.distinct().size)
+    }
+
+    @Test
+    fun `전송에 실패한 뒤 화면을 나갔다 와서 같은 내용을 보내도 같은 키를 쓴다`() = runTest {
+        val keys = recordKeys(failures = 1)
+
+        send(bodyText = "본문", mediaId = 7L)
+        send(bodyText = "본문", mediaId = 7L, viewModel = createViewModel())
+
+        assertEquals(2, keys.size)
+        assertEquals(keys[0], keys[1])
+    }
+
+    @Test
+    fun `질문 방향 글 사진 중 하나라도 바뀌면 새 키를 쓴다`() = runTest {
+        val keys = recordKeys(failures = 5)
+
+        send(bodyText = "본문", mediaId = 7L)
+        send(bodyText = "다른 본문", mediaId = 7L)
+        send(bodyText = "본문", mediaId = 8L)
+        send(bodyText = "본문", mediaId = 7L, segmentKey = "E")
+        send(bodyText = "본문", mediaId = 7L, approvedQuestionId = 11L)
+
+        assertEquals(5, keys.distinct().size)
+    }
+
+    @Test
+    fun `다른 방향으로 보냈다가 처음 방향으로 다시 보내면 처음 키를 쓴다`() = runTest {
+        val keys = recordKeys(failures = 2)
+
+        send(bodyText = "본문", mediaId = null)
+        send(bodyText = "본문", mediaId = null, segmentKey = "E")
+        send(bodyText = "본문", mediaId = null)
+
+        assertEquals(keys[0], keys[2])
+        assertNotEquals(keys[0], keys[1])
+    }
+
+    @Test
+    fun `전송에 성공한 뒤 같은 내용을 보내면 새 키를 쓴다`() = runTest {
+        val keys = recordKeys(failures = 1)
+
+        send(bodyText = "본문", mediaId = null)
+        send(bodyText = "본문", mediaId = null)
+        send(bodyText = "본문", mediaId = null, viewModel = createViewModel())
+
+        assertEquals(keys[0], keys[1])
+        assertNotEquals(keys[1], keys[2])
+    }
+
+    private fun createViewModel() = QuestionDirectionViewModel(directionRepository, submissionKeys)
+
+    /** 처음 [failures]번은 응답을 받지 못하고, 그 뒤로는 성공한다. 보낸 키를 순서대로 담는다. */
+    private fun recordKeys(failures: Int): List<String> {
+        val keys = mutableListOf<String>()
+        coEvery { directionRepository.submitDirectionPost(any(), any(), any(), any(), any(), any()) } coAnswers {
+            keys += arg<String>(5)
+            if (keys.size <= failures) throw AppError.Network(IOException("timeout"))
+        }
+        return keys
+    }
+
+    private fun send(
+        bodyText: String,
+        mediaId: Long?,
+        segmentKey: String = SEGMENT,
+        approvedQuestionId: Long = QUESTION_ID,
+        viewModel: QuestionDirectionViewModel = this.viewModel,
+    ) = viewModel.onSendClick(
         bodyText = bodyText,
         mediaId = mediaId,
-        approvedQuestionId = QUESTION_ID,
-        segmentKey = SEGMENT,
+        approvedQuestionId = approvedQuestionId,
+        segmentKey = segmentKey,
     )
 
     private fun verifySent(times: Int) =

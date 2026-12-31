@@ -20,7 +20,7 @@ class QuestionDirectionSentSegmentTest {
         val repository = mockk<DirectionRepository> {
             coEvery { submitDirectionPost(any(), any(), capture(sentSegments), any(), any(), any()) } returns Unit
         }
-        val viewModel = QuestionDirectionViewModel(repository)
+        val viewModel = QuestionDirectionViewModel(repository, QuestionSubmissionKeys())
 
         viewModel.sideEffect.test {
             viewModel.onSendClick(bodyText = "본문", mediaId = null, approvedQuestionId = 10L, segmentKey = "NW")
