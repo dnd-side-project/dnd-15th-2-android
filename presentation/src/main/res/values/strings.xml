@@ -212,6 +212,12 @@
     <string name="notification_unavailable_expired">답변 시간이 지난 질문이에요.</string>
     <string name="notification_unavailable_default">지금은 볼 수 없는 글이에요.</string>
 
+    <!-- 받은 질문 상세 -->
+    <string name="received_detail_my_answer">내 답변</string>
+    <string name="received_detail_answer_reviewing">검토 중</string>
+    <string name="received_detail_answer_delayed">아직 공개되지 않았어요</string>
+    <string name="received_detail_answer_refresh">새로고침</string>
+
     <!-- 푸시 알림 -->
     <string name="push_channel_name">Qello 알림</string>
     <string name="push_channel_description">새 질문과 답변 소식을 알려드려요.</string>

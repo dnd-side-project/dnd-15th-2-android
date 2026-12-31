@@ -12,6 +12,7 @@ import com.qello.domain.result.asResult
 import com.qello.presentation.mapper.toUiMessage
 import com.qello.presentation.mapper.toUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -65,8 +66,16 @@ class ReceivedQuestionListViewModel @Inject constructor(
     private val _sideEffect = Channel<ReceivedQuestionListSideEffect>(Channel.BUFFERED)
     val sideEffect: Flow<ReceivedQuestionListSideEffect> = _sideEffect.receiveAsFlow()
 
+    private var loadJob: Job? = null
+
     init {
         load()
+    }
+
+    /** 상세에서 답변하고 돌아온 경우처럼, 화면이 다시 보이면 최신 목록으로 바꾼다. */
+    fun onScreenResumed() {
+        if (loadJob?.isActive == true) return
+        load(isSilent = true)
     }
 
     fun onSegmentSelected(segmentKey: String?) {
@@ -147,15 +156,17 @@ class ReceivedQuestionListViewModel @Inject constructor(
             .launchIn(viewModelScope)
     }
 
-    private fun load() {
+    /** [isSilent]이면 기존 목록을 그대로 둔 채 조회하고, 실패해도 알리지 않는다. */
+    private fun load(isSilent: Boolean = false) {
         val segmentKey = selectedSegmentKey.value
 
-        suspend { inboxRepository.getInbox(segmentKey) }
+        loadJob?.cancel()
+        loadJob = suspend { inboxRepository.getInbox(segmentKey) }
             .asFlow()
             .asResult()
             .onEach { result ->
                 when (result) {
-                    AppResult.Loading -> isLoading.value = true
+                    AppResult.Loading -> isLoading.value = !isSilent
 
                     is AppResult.Success -> {
                         isLoading.value = false
@@ -164,7 +175,9 @@ class ReceivedQuestionListViewModel @Inject constructor(
 
                     is AppResult.Error -> {
                         isLoading.value = false
-                        _sideEffect.send(ReceivedQuestionListSideEffect.ShowSnackbar(result.error.toUiMessage()))
+                        if (!isSilent) {
+                            _sideEffect.send(ReceivedQuestionListSideEffect.ShowSnackbar(result.error.toUiMessage()))
+                        }
                     }
                 }
             }

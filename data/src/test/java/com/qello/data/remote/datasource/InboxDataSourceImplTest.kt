@@ -19,13 +19,15 @@ import org.junit.Test
 class InboxDataSourceImplTest {
     private val requests = mutableListOf<Parameters>()
 
+    private var content = """{"success":true,"data":{"cards":[],"chips":[]}}"""
+
     private val repository = InboxRepositoryImpl(
         InboxDataSourceImpl(
             HttpClient(
                 MockEngine { request ->
                     requests += request.url.parameters
                     respond(
-                        content = """{"success":true,"data":{"cards":[],"chips":[]}}""",
+                        content = content,
                         headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
                     )
                 },
@@ -48,5 +50,14 @@ class InboxDataSourceImplTest {
 
         assertEquals(setOf("directionSegmentKey"), requests.single().names())
         assertEquals("E", requests.single()["directionSegmentKey"])
+    }
+
+    @Test
+    fun `답변을 접수하면 답변 식별자를 돌려준다`() = runTest {
+        content = """{"success":true,"data":{"answerId":77,"submissionStatus":"SUBMITTED","submittedAt":"2026-12-31T00:00:00Z"}}"""
+
+        val answerId = repository.submitAnswer(postRecipientId = 1L, bodyText = "답변", idempotencyKey = "key")
+
+        assertEquals(77L, answerId)
     }
 }

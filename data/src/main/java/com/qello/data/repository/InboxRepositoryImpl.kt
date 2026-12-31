@@ -22,13 +22,11 @@ class InboxRepositoryImpl @Inject constructor(
         bodyText: String,
         mediaIds: List<Long>,
         idempotencyKey: String,
-    ) {
-        inboxDataSource.submitAnswer(
-            postRecipientId = postRecipientId,
-            idempotencyKey = idempotencyKey,
-            request = SubmitAnswerRequest(bodyText = bodyText, mediaIds = mediaIds),
-        )
-    }
+    ): Long = inboxDataSource.submitAnswer(
+        postRecipientId = postRecipientId,
+        idempotencyKey = idempotencyKey,
+        request = SubmitAnswerRequest(bodyText = bodyText, mediaIds = mediaIds),
+    ).answerId
 
     override suspend fun skipInboxItem(postRecipientId: Long) {
         inboxDataSource.skip(postRecipientId)

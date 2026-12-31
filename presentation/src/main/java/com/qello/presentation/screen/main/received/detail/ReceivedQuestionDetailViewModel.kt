@@ -8,12 +8,15 @@ import com.qello.domain.model.InboxDetail
 import com.qello.domain.model.ReportReason
 import com.qello.domain.repository.DirectionRepository
 import com.qello.domain.repository.InboxRepository
+import com.qello.domain.result.AppError
 import com.qello.domain.result.AppResult
 import com.qello.domain.result.asResult
 import com.qello.presentation.mapper.toUiMessage
 import com.qello.presentation.mapper.toUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -23,6 +26,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import java.util.UUID
 import javax.inject.Inject
 
@@ -45,6 +49,10 @@ class ReceivedQuestionDetailViewModel @Inject constructor(
     private var detail: InboxDetail? = null
     private var answers: List<Answer> = emptyList()
 
+    private var isScreenResumed = false
+    private var remainingPublicationChecks = 0
+    private var publicationCheckJob: Job? = null
+
     fun load(postRecipientId: Long) {
         if (loadedPostRecipientId == postRecipientId) return
         loadedPostRecipientId = postRecipientId
@@ -59,7 +67,12 @@ class ReceivedQuestionDetailViewModel @Inject constructor(
                     is AppResult.Success -> {
                         detail = result.data
                         answers = emptyList()
-                        uiStateFlow.value = ReceivedQuestionDetailUiState(card = result.data.card.toUiModel(), isLoading = false)
+                        // 조회 중에 접수된 답변의 검토 중 표시는 유지한다
+                        uiStateFlow.value = uiStateFlow.value.copy(
+                            card = result.data.card.toUiModel(),
+                            answers = emptyList(),
+                            isLoading = false,
+                        )
                         loadAnswers(result.data.card.postId)
                     }
 
@@ -107,7 +120,10 @@ class ReceivedQuestionDetailViewModel @Inject constructor(
                 when (result) {
                     AppResult.Loading -> Unit
 
-                    is AppResult.Success -> _sideEffect.send(ReceivedQuestionDetailSideEffect.AnswerSubmitted)
+                    is AppResult.Success -> {
+                        onAnswerAccepted(answerId = result.data, bodyText = bodyText)
+                        _sideEffect.send(ReceivedQuestionDetailSideEffect.AnswerSubmitted)
+                    }
 
                     is AppResult.Error -> {
                         _sideEffect.send(ReceivedQuestionDetailSideEffect.ShowSnackbar(result.error.toUiMessage()))
@@ -115,6 +131,82 @@ class ReceivedQuestionDetailViewModel @Inject constructor(
                 }
             }
             .launchIn(viewModelScope)
+    }
+
+    private fun onAnswerAccepted(answerId: Long, bodyText: String) {
+        uiStateFlow.value = uiStateFlow.value.copy(
+            pendingAnswer = PendingAnswerUiModel(answerId = answerId, bodyText = bodyText.trim()),
+        )
+        remainingPublicationChecks = MAX_PUBLICATION_CHECKS
+        checkPublicationWhileResumed()
+    }
+
+    fun onScreenResumed() {
+        isScreenResumed = true
+        checkPublicationWhileResumed()
+    }
+
+    fun onScreenPaused() {
+        isScreenResumed = false
+        publicationCheckJob?.cancel()
+    }
+
+    /** 접수는 공개가 아니므로, 화면이 보이는 동안 정해진 횟수만 공개 여부를 확인한다. */
+    private fun checkPublicationWhileResumed() {
+        val pendingAnswer = uiStateFlow.value.pendingAnswer ?: return
+        if (!isScreenResumed || pendingAnswer.isDelayed) return
+
+        publicationCheckJob?.cancel()
+        publicationCheckJob = viewModelScope.launch {
+            while (remainingPublicationChecks > 0) {
+                delay(PUBLICATION_CHECK_INTERVAL_MILLIS)
+                remainingPublicationChecks--
+                val isPublished = try {
+                    applyIfPublished(pendingAnswer.answerId)
+                } catch (e: AppError) {
+                    // 자동 확인은 다음 차례에 다시 시도하므로 알리지 않는다
+                    false
+                }
+                if (isPublished) return@launch
+            }
+            setPendingAnswerDelayed(true)
+        }
+    }
+
+    fun onPendingAnswerRefresh() {
+        val pendingAnswer = uiStateFlow.value.pendingAnswer ?: return
+        if (!pendingAnswer.isDelayed) return
+
+        setPendingAnswerDelayed(false)
+        publicationCheckJob?.cancel()
+        publicationCheckJob = viewModelScope.launch {
+            try {
+                if (!applyIfPublished(pendingAnswer.answerId)) setPendingAnswerDelayed(true)
+            } catch (e: AppError) {
+                setPendingAnswerDelayed(true)
+                _sideEffect.send(ReceivedQuestionDetailSideEffect.ShowSnackbar(e.toUiMessage()))
+            }
+        }
+    }
+
+    /** 내 답변이 공개됐으면 목록과 답변 수를 함께 반영한다. 한쪽만 조회되면 아무것도 바꾸지 않는다. */
+    private suspend fun applyIfPublished(answerId: Long): Boolean {
+        val card = detail?.card ?: return false
+        val latestAnswers = directionRepository.getAnswers(card.postId)
+        if (latestAnswers.none { it.answerId == answerId }) return false
+        val latestCard = inboxRepository.getInboxDetail(card.postRecipientId).card
+
+        uiStateFlow.value = uiStateFlow.value.copy(pendingAnswer = null)
+        setAnswers(latestAnswers)
+        // 응답을 기다리는 공감을 덮지 않도록 답변과 관련된 값만 바꾼다
+        updateCard { it.copy(status = latestCard.status, answerCount = latestCard.answerCount) }
+        return true
+    }
+
+    private fun setPendingAnswerDelayed(isDelayed: Boolean) {
+        uiStateFlow.value = uiStateFlow.value.copy(
+            pendingAnswer = uiStateFlow.value.pendingAnswer?.copy(isDelayed = isDelayed),
+        )
     }
 
     fun onPostHideSubmit() {
@@ -204,7 +296,7 @@ class ReceivedQuestionDetailViewModel @Inject constructor(
         val postId = card.postId
 
         // 응답을 기다리지 않고 먼저 바꿔서 보여주고, 실패하면 원래 상태로 되돌린다
-        updateCard(card.copy(reactedByMe = !wasReacted, reactionCount = card.reactionCount + if (wasReacted) -1 else 1))
+        updateCard { it.copy(reactedByMe = !wasReacted, reactionCount = card.reactionCount + if (wasReacted) -1 else 1) }
 
         suspend {
             if (wasReacted) directionRepository.cancelPostReaction(postId) else directionRepository.reactToPost(postId)
@@ -216,11 +308,11 @@ class ReceivedQuestionDetailViewModel @Inject constructor(
                     AppResult.Loading -> Unit
 
                     is AppResult.Success -> {
-                        updateCard(card.copy(reactedByMe = result.data.reacted, reactionCount = result.data.reactionCount))
+                        updateCard { it.copy(reactedByMe = result.data.reacted, reactionCount = result.data.reactionCount) }
                     }
 
                     is AppResult.Error -> {
-                        updateCard(card)
+                        updateCard { it.copy(reactedByMe = wasReacted, reactionCount = card.reactionCount) }
                         _sideEffect.send(ReceivedQuestionDetailSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
@@ -228,8 +320,9 @@ class ReceivedQuestionDetailViewModel @Inject constructor(
             .launchIn(viewModelScope)
     }
 
-    private fun updateCard(card: InboxCard) {
+    private fun updateCard(transform: (InboxCard) -> InboxCard) {
         val detail = detail ?: return
+        val card = transform(detail.card)
         this.detail = detail.copy(card = card)
         uiStateFlow.value = uiStateFlow.value.copy(card = card.toUiModel())
     }
@@ -274,5 +367,9 @@ class ReceivedQuestionDetailViewModel @Inject constructor(
 
     private companion object {
         const val STOP_TIMEOUT_MILLIS = 5_000L
+
+        /** 3초 간격으로 10번, 약 30초 동안 확인한다. */
+        const val PUBLICATION_CHECK_INTERVAL_MILLIS = 3_000L
+        const val MAX_PUBLICATION_CHECKS = 10
     }
 }
