@@ -12,6 +12,8 @@ import com.qello.domain.repository.DirectionRepository
 import com.qello.presentation.testing.MainDispatcherRule
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.plus
 import kotlinx.coroutines.test.TestScope
@@ -203,6 +205,8 @@ class ReceivedQuestionListViewModelTest {
 }
 
 private object UnusedDirectionRepository : DirectionRepository {
+    override val answersReadPostIds: Flow<Long> = emptyFlow()
+
     override suspend fun updatePresence(
         latitude: Double,
         longitude: Double,

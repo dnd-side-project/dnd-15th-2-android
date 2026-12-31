@@ -11,6 +11,11 @@ import com.qello.domain.model.ReportReason
 import com.qello.domain.model.ReportReceipt
 import com.qello.domain.repository.DirectionRepository
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.time.Instant
 import javax.inject.Inject
@@ -18,6 +23,9 @@ import javax.inject.Inject
 class DirectionRepositoryImpl @Inject constructor(
     private val directionDataSource: DirectionDataSource,
 ) : DirectionRepository {
+    private val _answersReadPostIds = MutableSharedFlow<Long>()
+    override val answersReadPostIds: Flow<Long> = _answersReadPostIds.asSharedFlow()
+
     override suspend fun updatePresence(
         latitude: Double,
         longitude: Double,
@@ -101,12 +109,15 @@ class DirectionRepositoryImpl @Inject constructor(
 
     override suspend fun markAnswersRead(postId: Long) {
         // 배지 해제용 기록일 뿐이므로, 실패해도 화면을 막지 않고 조용히 넘어간다
-        try {
-            directionDataSource.markAnswersRead(postId)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Timber.d(e, "답변 읽음 처리에 실패했습니다")
+        withContext(NonCancellable) {
+            try {
+                directionDataSource.markAnswersRead(postId)
+                _answersReadPostIds.emit(postId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Timber.d(e, "답변 읽음 처리에 실패했습니다")
+            }
         }
     }
 }

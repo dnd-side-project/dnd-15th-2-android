@@ -4,8 +4,12 @@ import com.qello.domain.model.Answer
 import com.qello.domain.model.PostReaction
 import com.qello.domain.model.ReportReason
 import com.qello.domain.model.ReportReceipt
+import kotlinx.coroutines.flow.Flow
 
 interface DirectionRepository {
+    /** 답변 읽음 처리가 서버에 기록된 질문글의 postId. 실패한 요청은 알리지 않는다. */
+    val answersReadPostIds: Flow<Long>
+
     suspend fun updatePresence(
         latitude: Double,
         longitude: Double,
@@ -57,6 +61,9 @@ interface DirectionRepository {
         blockAuthor: Boolean = false,
     ): ReportReceipt
 
-    /** 질문자 입장에서 답변 열람 시각을 기록해 미읽음 배지를 해제한다. */
+    /**
+     * 질문자 입장에서 답변 열람 시각을 기록해 미읽음 배지를 해제한다.
+     * 화면을 바로 떠나도 요청은 끝까지 보내고, 성공하면 [answersReadPostIds]로 알린다.
+     */
     suspend fun markAnswersRead(postId: Long)
 }
