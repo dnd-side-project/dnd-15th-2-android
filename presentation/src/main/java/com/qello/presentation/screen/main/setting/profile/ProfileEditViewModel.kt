@@ -180,25 +180,13 @@ class ProfileEditViewModel @Inject constructor(
             .launchIn(viewModelScope)
     }
 
+    /** 서버가 새 사진으로 바로 교체한다. 먼저 지우면 교체에 실패했을 때 기존 사진까지 사라진다. */
     private fun applyImage(mediaId: Long) {
-        profileRepository.resetProfileImage()
-            .asResult()
-            .onEach { result ->
-                when (result) {
-                    AppResult.Loading -> isLoading.value = true
-                    is AppResult.Success -> updateImage(mediaId)
-                    is AppResult.Error -> showSaveError(result.error)
-                }
-            }
-            .launchIn(viewModelScope)
-    }
-
-    private fun updateImage(mediaId: Long) {
         profileRepository.updateProfileImage(mediaId)
             .asResult()
             .onEach { result ->
                 when (result) {
-                    AppResult.Loading -> Unit
+                    AppResult.Loading -> isLoading.value = true
 
                     is AppResult.Success -> {
                         pickedImageUri.value = null
