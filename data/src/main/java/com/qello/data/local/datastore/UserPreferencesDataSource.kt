@@ -3,12 +3,14 @@ package com.qello.data.local.datastore
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.qello.data.di.UserPreferences
 import com.qello.domain.model.DeviceCredential
 import com.qello.domain.model.UserAccount
+import com.qello.domain.model.Withdrawal
 import com.qello.domain.result.AppError
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -28,6 +30,11 @@ class UserPreferencesDataSource @Inject constructor(
                 installationId = preferences[Keys.INSTALLATION_ID],
                 userId = preferences[Keys.USER_ID],
                 nickname = preferences[Keys.NICKNAME],
+                withdrawal = if (preferences[Keys.WITHDRAWAL_PENDING] == true) {
+                    Withdrawal(scheduledDeletionAt = preferences[Keys.SCHEDULED_DELETION_AT])
+                } else {
+                    null
+                },
             )
         }
 
@@ -65,8 +72,31 @@ class UserPreferencesDataSource @Inject constructor(
 
     suspend fun getAccessToken(): String? = readPreferences()[Keys.ACCESS_TOKEN]
 
-    suspend fun saveAccessToken(accessToken: String) {
-        editPreferences { preferences -> preferences[Keys.ACCESS_TOKEN] = accessToken }
+    /**
+     * 재발급한 토큰과 함께 받은 계정 상태를 저장한다.
+     * 재발급 응답에는 삭제 예정 시각이 없으므로, 유예 중이면 저장해 둔 시각을 그대로 둔다.
+     */
+    suspend fun saveReissuedToken(accessToken: String, isWithdrawalPending: Boolean) {
+        editPreferences { preferences ->
+            preferences[Keys.ACCESS_TOKEN] = accessToken
+            if (isWithdrawalPending) {
+                preferences[Keys.WITHDRAWAL_PENDING] = true
+            } else {
+                preferences.removeWithdrawal()
+            }
+        }
+    }
+
+    suspend fun saveWithdrawal(scheduledDeletionAt: String?) {
+        editPreferences { preferences ->
+            preferences.removeWithdrawal()
+            preferences[Keys.WITHDRAWAL_PENDING] = true
+            scheduledDeletionAt?.let { preferences[Keys.SCHEDULED_DELETION_AT] = it }
+        }
+    }
+
+    suspend fun clearWithdrawal() {
+        editPreferences { preferences -> preferences.removeWithdrawal() }
     }
 
     suspend fun getFid(): String? = readPreferences()[Keys.FID]
@@ -105,7 +135,13 @@ class UserPreferencesDataSource @Inject constructor(
             preferences.remove(Keys.DEVICE_SECRET)
             preferences.remove(Keys.ACCESS_TOKEN)
             preferences.remove(Keys.REGISTERED_FID)
+            preferences.removeWithdrawal()
         }
+    }
+
+    private fun MutablePreferences.removeWithdrawal() {
+        remove(Keys.WITHDRAWAL_PENDING)
+        remove(Keys.SCHEDULED_DELETION_AT)
     }
 
     private suspend fun readPreferences(): Preferences = try {
@@ -129,6 +165,8 @@ class UserPreferencesDataSource @Inject constructor(
         val NICKNAME = stringPreferencesKey("nickname")
         val DEVICE_SECRET = stringPreferencesKey("deviceSecret")
         val ACCESS_TOKEN = stringPreferencesKey("accessToken")
+        val WITHDRAWAL_PENDING = booleanPreferencesKey("withdrawalPending")
+        val SCHEDULED_DELETION_AT = stringPreferencesKey("scheduledDeletionAt")
         val FID = stringPreferencesKey("fid")
         val REGISTERED_FID = stringPreferencesKey("registeredFid")
         val HIDDEN_NOTICE_IDS = stringSetPreferencesKey("hiddenNoticeIds")

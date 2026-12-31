@@ -26,6 +26,7 @@ import com.qello.presentation.screen.main.setting.oss.OpenSourceLicensesScreen
 import com.qello.presentation.screen.main.setting.profile.ProfileEditScreen
 import com.qello.presentation.screen.main.setting.report.ReportHistoryRoute
 import com.qello.presentation.screen.main.setting.terms.TermsPolicyScreen
+import com.qello.presentation.screen.main.setting.withdrawal.WithdrawalScreen
 
 fun EntryProviderScope<NavKey>.mainEntries(
     navigator: Navigator,
@@ -190,6 +191,7 @@ fun EntryProviderScope<NavKey>.mainEntries(
             onNavigateToReportHistory = { navigator.navigate(MainNavKey.ReportHistory) },
             onNavigateToTermsPolicy = { navigator.navigate(MainNavKey.TermsPolicy) },
             onNavigateToAppInfo = { navigator.navigate(MainNavKey.AppInfo) },
+            onNavigateToWithdrawal = { navigator.navigate(MainNavKey.Withdrawal) },
             showSnackbar = showSnackbar,
         )
     }
@@ -218,6 +220,13 @@ fun EntryProviderScope<NavKey>.mainEntries(
         AppInfoScreen(
             onBack = { navigator.goBack() },
             onNavigateToOpenSourceLicenses = { navigator.navigate(MainNavKey.OpenSourceLicenses) },
+        )
+    }
+
+    entry<MainNavKey.Withdrawal> {
+        WithdrawalScreen(
+            onBack = { navigator.goBack() },
+            showSnackbar = showSnackbar,
         )
     }
 

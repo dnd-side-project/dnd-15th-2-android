@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.timeout
 import timber.log.Timber
 import javax.inject.Inject
@@ -123,7 +124,7 @@ class SplashViewModel @Inject constructor(
 
                     is AppResult.Success -> {
                         if (result.data) {
-                            _sideEffect.send(SplashSideEffect.NavigateToMain)
+                            navigateByWithdrawal()
                         } else {
                             clearAccountAndNavigateToLogin()
                         }
@@ -132,6 +133,31 @@ class SplashViewModel @Inject constructor(
                     is AppResult.Error -> {
                         Timber.w(result.error, "가입 여부 확인 실패")
                         _sideEffect.send(SplashSideEffect.NavigateToLogin)
+                    }
+                }
+            }
+            .launchIn(viewModelScope)
+    }
+
+    private fun navigateByWithdrawal() {
+        userAccountRepository.userAccount
+            .take(1)
+            .asResult()
+            .onEach { result ->
+                when (result) {
+                    AppResult.Loading -> Unit
+
+                    is AppResult.Success -> _sideEffect.send(
+                        if (result.data.withdrawal != null) {
+                            SplashSideEffect.NavigateToWithdrawalPending
+                        } else {
+                            SplashSideEffect.NavigateToMain
+                        },
+                    )
+
+                    is AppResult.Error -> {
+                        Timber.w(result.error, "탈퇴 유예 상태 확인 실패")
+                        _sideEffect.send(SplashSideEffect.NavigateToMain)
                     }
                 }
             }

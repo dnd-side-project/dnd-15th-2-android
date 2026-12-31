@@ -19,7 +19,7 @@ class PushDeviceRepositoryImpl @Inject constructor(
 ) : PushDeviceRepository {
     override fun syncFid(): Flow<Unit> = flow {
         val fid = userPreferencesDataSource.getFid()
-        if (fid != null && isLoggedIn()) {
+        if (fid != null && canRegister()) {
             register(fid)
         }
         emit(Unit)
@@ -27,7 +27,7 @@ class PushDeviceRepositoryImpl @Inject constructor(
 
     override fun onFidChanged(fid: String): Flow<Unit> = flow {
         userPreferencesDataSource.saveFid(fid)
-        if (isLoggedIn() && fid != userPreferencesDataSource.getRegisteredFid()) {
+        if (canRegister() && fid != userPreferencesDataSource.getRegisteredFid()) {
             register(fid)
         }
         emit(Unit)
@@ -41,8 +41,9 @@ class PushDeviceRepositoryImpl @Inject constructor(
         emit(Unit)
     }.flowOn(ioDispatcher)
 
-    private suspend fun isLoggedIn(): Boolean =
-        userPreferencesDataSource.userAccount.first().userId != null
+    /** 서버는 탈퇴 유예 중인 계정의 등록도 받아 주므로, 해지된 푸시가 되살아나지 않게 앱에서 막는다. */
+    private suspend fun canRegister(): Boolean =
+        userPreferencesDataSource.userAccount.first().let { it.userId != null && it.withdrawal == null }
 
     private suspend fun register(fid: String) {
         pushDeviceDataSource.registerDevice(fid)

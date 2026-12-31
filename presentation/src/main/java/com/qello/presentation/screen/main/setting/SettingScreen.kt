@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,6 +38,7 @@ fun SettingScreen(
     onNavigateToReportHistory: () -> Unit,
     onNavigateToTermsPolicy: () -> Unit,
     onNavigateToAppInfo: () -> Unit,
+    onNavigateToWithdrawal: () -> Unit,
     showSnackbar: suspend (message: String) -> Unit,
     viewModel: SettingViewModel = hiltViewModel(),
 ) {
@@ -59,6 +62,7 @@ fun SettingScreen(
         onNavigateToReportHistory = onNavigateToReportHistory,
         onNavigateToTermsPolicy = onNavigateToTermsPolicy,
         onNavigateToAppInfo = onNavigateToAppInfo,
+        onNavigateToWithdrawal = onNavigateToWithdrawal,
     )
 }
 
@@ -72,6 +76,7 @@ private fun SettingContent(
     onNavigateToReportHistory: () -> Unit,
     onNavigateToTermsPolicy: () -> Unit,
     onNavigateToAppInfo: () -> Unit,
+    onNavigateToWithdrawal: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxSize().background(QelloTheme.gradient.backgroundStrong),
@@ -93,7 +98,10 @@ private fun SettingContent(
         }
 
         Column(
-            modifier = Modifier.padding(horizontal = QelloTheme.spacing.spacing20),
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = QelloTheme.spacing.spacing20)
+                .padding(bottom = QelloTheme.spacing.spacing24),
         ) {
             SettingCard {
                 SettingProfileRow(
@@ -144,6 +152,17 @@ private fun SettingContent(
                 SettingMenuRow(
                     label = stringResource(R.string.setting_menu_app_info),
                     onClick = onNavigateToAppInfo,
+                )
+            }
+
+            QelloSpacer(QelloTheme.spacing.spacing24)
+
+            SettingSectionTitle(text = stringResource(R.string.setting_section_account))
+
+            SettingCard {
+                SettingMenuRow(
+                    label = stringResource(R.string.setting_menu_withdrawal),
+                    onClick = onNavigateToWithdrawal,
                 )
             }
         }

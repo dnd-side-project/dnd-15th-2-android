@@ -6,4 +6,5 @@ import kotlinx.serialization.Serializable
 data class RefreshTokenResponse(
     val accessToken: String,
     val expiresIn: Long,
+    val accountStatus: String? = null,
 )

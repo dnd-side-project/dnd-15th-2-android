@@ -26,6 +26,7 @@ import com.qello.presentation.screen.splash.component.NoticeDialog
 fun SplashScreen(
     onNavigateToLogin: () -> Unit,
     onNavigateToMain: () -> Unit,
+    onNavigateToWithdrawalPending: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SplashViewModel = hiltViewModel(),
 ) {
@@ -38,6 +39,7 @@ fun SplashScreen(
             when (sideEffect) {
                 SplashSideEffect.NavigateToLogin -> onNavigateToLogin()
                 SplashSideEffect.NavigateToMain -> onNavigateToMain()
+                SplashSideEffect.NavigateToWithdrawalPending -> onNavigateToWithdrawalPending()
             }
         }
     }

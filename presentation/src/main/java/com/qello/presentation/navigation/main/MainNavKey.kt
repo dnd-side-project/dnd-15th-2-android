@@ -69,5 +69,8 @@ sealed interface MainNavKey : NavKey {
     data object AppInfo : MainNavKey
 
     @Serializable
+    data object Withdrawal : MainNavKey
+
+    @Serializable
     data object OpenSourceLicenses : MainNavKey
 }

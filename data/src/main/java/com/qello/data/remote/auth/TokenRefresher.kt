@@ -35,7 +35,14 @@ class TokenRefresher @Inject constructor(
             throw e
         }
 
-        userPreferencesDataSource.saveAccessToken(token.accessToken)
+        userPreferencesDataSource.saveReissuedToken(
+            accessToken = token.accessToken,
+            isWithdrawalPending = token.accountStatus == STATUS_WITHDRAWAL_PENDING,
+        )
         return BearerTokens(accessToken = token.accessToken, refreshToken = null)
+    }
+
+    private companion object {
+        const val STATUS_WITHDRAWAL_PENDING = "WITHDRAWAL_PENDING"
     }
 }
