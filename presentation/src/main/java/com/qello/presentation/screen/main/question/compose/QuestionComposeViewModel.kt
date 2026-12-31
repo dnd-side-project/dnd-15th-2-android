@@ -11,6 +11,7 @@ import com.qello.presentation.R
 import com.qello.presentation.mapper.toUiMessage
 import com.qello.presentation.model.UiMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,6 +37,8 @@ class QuestionComposeViewModel @Inject constructor(
     private val content = MutableStateFlow("")
     private val isUploadingPhoto = MutableStateFlow(false)
     private val uploadedMediaId = MutableStateFlow<Long?>(null)
+
+    private var uploadJob: Job? = null
 
     private val questionList = combine(questions, isLoadingQuestions) { questions, isLoading -> questions to isLoading }
 
@@ -94,31 +97,44 @@ class QuestionComposeViewModel @Inject constructor(
     }
 
     fun onPhotoPicked(uri: String) {
-        photoUri.value = uri
+        // 이전 사진의 응답이 늦게 도착해 새 사진의 상태를 덮지 않게 한다
+        uploadJob?.cancel()
         uploadedMediaId.value = null
+        photoUri.value = uri
 
-        mediaRepository.uploadImage(uri)
+        uploadJob = mediaRepository.uploadImage(uri)
             .asResult()
             .onEach { result ->
                 when (result) {
                     AppResult.Loading -> isUploadingPhoto.value = true
 
                     is AppResult.Success -> {
-                        isUploadingPhoto.value = false
-                        uploadedMediaId.value = result.data.mediaId
-                        Timber.d("이미지 업로드 완료, mediaId=${result.data.mediaId}")
-                        _sideEffect.send(
-                            QuestionComposeSideEffect.ShowSnackbar(UiMessage.Resource(R.string.question_compose_photo_upload_success)),
-                        )
+                        val mediaAsset = result.data
+                        if (mediaAsset.isReady) {
+                            isUploadingPhoto.value = false
+                            uploadedMediaId.value = mediaAsset.mediaId
+                            Timber.d("이미지 업로드 완료, mediaId=${mediaAsset.mediaId}")
+                            _sideEffect.send(
+                                QuestionComposeSideEffect.ShowSnackbar(UiMessage.Resource(R.string.question_compose_photo_upload_success)),
+                            )
+                        } else {
+                            Timber.w("질문 사진이 거절됨(REJECTED), mediaId=${mediaAsset.mediaId}")
+                            discardPhoto(UiMessage.Resource(R.string.question_compose_photo_rejected))
+                        }
                     }
 
-                    is AppResult.Error -> {
-                        isUploadingPhoto.value = false
-                        _sideEffect.send(QuestionComposeSideEffect.ShowSnackbar(result.error.toUiMessage()))
-                    }
+                    is AppResult.Error -> discardPhoto(result.error.toUiMessage())
                 }
             }
             .launchIn(viewModelScope)
+    }
+
+    /** 첨부할 수 없는 사진을 화면에서 지우고 이유를 안내한다. */
+    private suspend fun discardPhoto(message: UiMessage) {
+        photoUri.value = null
+        uploadedMediaId.value = null
+        isUploadingPhoto.value = false
+        _sideEffect.send(QuestionComposeSideEffect.ShowSnackbar(message))
     }
 
     private companion object {
