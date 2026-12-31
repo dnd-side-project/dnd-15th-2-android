@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -31,6 +32,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.qello.presentation.R
 import com.qello.presentation.designsystem.component.bottombar.HomeBottomBarTab
@@ -54,6 +56,11 @@ fun SentQuestionListScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val resources = LocalResources.current
+
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onScreenResumed()
+        onPauseOrDispose { }
+    }
 
     LaunchedEffect(Unit) {
         viewModel.sideEffect.collect { effect ->
@@ -171,6 +178,14 @@ fun SentQuestionListScreen(
                     }
                 } else {
                     val listState = rememberLazyListState()
+
+                    // LazyColumn은 보고 있던 카드에 위치를 맞춘다. 맨 위를 보고 있었다면 새로 추가된 카드가 보이게 한다.
+                    DisposableEffect(filtered.first().postId) {
+                        if (listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0) {
+                            listState.requestScrollToItem(0)
+                        }
+                        onDispose { }
+                    }
 
                     LaunchedEffect(listState, filtered.size) {
                         snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
