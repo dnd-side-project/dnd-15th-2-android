@@ -9,4 +9,8 @@ data class QuestionComposeUiState(
     val content: String = "",
     val isUploadingPhoto: Boolean = false,
     val uploadedMediaId: Long? = null,
-)
+) {
+    /** 고른 사진이 있으면 업로드 확인까지 끝나야 하고, 없으면 글이 있어야 다음 단계로 갈 수 있다. */
+    val canProceed: Boolean
+        get() = if (photoUri != null) uploadedMediaId != null else content.isNotBlank()
+}

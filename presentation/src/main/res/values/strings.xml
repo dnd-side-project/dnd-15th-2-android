@@ -70,9 +70,11 @@
     <string name="direction_north_west">북서쪽</string>
     <string name="direction_send_button">%1$s으로 질문 보내기</string>
     <string name="direction_finding_button">방향을 확인하고 있어요</string>
+    <string name="direction_send_content_required">글을 작성하거나 사진을 추가해주세요.</string>
 
     <!-- Question compose -->
     <string name="question_compose_photo_upload_success">사진을 업로드했어요.</string>
+    <string name="question_compose_photo_rejected">사용할 수 없는 사진이에요. 다른 사진을 골라주세요.</string>
     <string name="question_compose_select_title_line1">좋아요!</string>
     <string name="question_compose_select_title_line2">질문을 선택해볼까요?</string>
     <string name="question_compose_select_caption">마음에 드는 질문을 골라 보내보세요.</string>
