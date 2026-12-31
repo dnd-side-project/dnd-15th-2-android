@@ -438,6 +438,7 @@ fun QuestionComposeScreen(
                             QelloSmallButton(
                                 text = stringResource(R.string.question_compose_go_direction_button),
                                 modifier = Modifier.weight(1f),
+                                enabled = uiState.canProceed,
                                 onClick = { onNext(content, uiState.uploadedMediaId, selectedQuestion.approvedQuestionId) },
                             )
                         }

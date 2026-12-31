@@ -5,7 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.qello.domain.repository.DirectionRepository
 import com.qello.domain.result.AppResult
 import com.qello.domain.result.asResult
+import com.qello.presentation.R
 import com.qello.presentation.mapper.toUiMessage
+import com.qello.presentation.model.UiMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -40,6 +42,15 @@ class QuestionDirectionViewModel @Inject constructor(
     val sideEffect: Flow<QuestionDirectionSideEffect> = _sideEffect.receiveAsFlow()
 
     fun onSendClick(bodyText: String, mediaId: Long?, approvedQuestionId: Long, segmentKey: String) {
+        if (isSending.value) return
+
+        if (bodyText.isBlank() && mediaId == null) {
+            _sideEffect.trySend(
+                QuestionDirectionSideEffect.ShowSnackbar(UiMessage.Resource(R.string.direction_send_content_required)),
+            )
+            return
+        }
+
         suspend {
             directionRepository.submitDirectionPost(
                 approvedQuestionId = approvedQuestionId,
