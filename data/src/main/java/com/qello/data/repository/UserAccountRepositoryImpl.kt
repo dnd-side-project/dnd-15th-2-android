@@ -65,4 +65,21 @@ class UserAccountRepositoryImpl @Inject constructor(
         userPreferencesDataSource.clearAccount()
         emit(Unit)
     }.flowOn(ioDispatcher)
+
+    // 요청이 서버에 닿은 뒤 화면을 떠나도 서버와 앱의 상태가 어긋나지 않게 끝까지 처리한다
+    override fun requestWithdrawal(): Flow<Unit> = flow {
+        withContext(NonCancellable) {
+            val withdrawal = authDataSource.requestWithdrawal()
+            userPreferencesDataSource.saveWithdrawal(withdrawal.scheduledDeletionAt)
+        }
+        emit(Unit)
+    }.flowOn(ioDispatcher)
+
+    override fun cancelWithdrawal(): Flow<Unit> = flow {
+        withContext(NonCancellable) {
+            authDataSource.cancelWithdrawal()
+            userPreferencesDataSource.clearWithdrawal()
+        }
+        emit(Unit)
+    }.flowOn(ioDispatcher)
 }

@@ -32,9 +32,10 @@ class PushRegistrationSynchronizer @Inject constructor(
     @OptIn(ExperimentalCoroutinesApi::class)
     fun start() {
         userAccountRepository.userAccount
-            .map { it.userId != null }
+            // 탈퇴를 요청하면 서버가 푸시 등록을 해지하므로, 철회했을 때 다시 등록한다
+            .map { it.userId != null && it.withdrawal == null }
             .distinctUntilChanged()
-            .filter { isLoggedIn -> isLoggedIn }
+            .filter { canRegister -> canRegister }
             .flatMapLatest { pushDeviceRepository.syncFid().asResult().logFailure("FID 동기화") }
             .catch { e -> Timber.e(e, "로그인 상태 구독 중 오류") }
             .launchIn(appScope)

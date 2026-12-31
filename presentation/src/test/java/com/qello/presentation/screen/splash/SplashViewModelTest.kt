@@ -5,6 +5,8 @@ import com.qello.domain.model.AppBootstrap
 import com.qello.domain.model.AppUpdate
 import com.qello.domain.model.AppVersion
 import com.qello.domain.model.Notice
+import com.qello.domain.model.UserAccount
+import com.qello.domain.model.Withdrawal
 import com.qello.domain.repository.UserAccountRepository
 import com.qello.domain.result.AppError
 import com.qello.presentation.testing.MainDispatcherRule
@@ -25,8 +27,10 @@ class SplashViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val appBootstrapRepository = FakeAppBootstrapRepository()
+    private val account = UserAccount(installationId = "installation", userId = "1", nickname = "켈로")
     private val userAccountRepository = mockk<UserAccountRepository> {
         every { isRegistered() } returns flowOf(true)
+        every { userAccount } returns flowOf(account)
         every { clearAccount() } returns flowOf(Unit)
     }
 
@@ -45,6 +49,15 @@ class SplashViewModelTest {
 
         createViewModel().sideEffect.test {
             assertEquals(SplashSideEffect.NavigateToLogin, awaitItem())
+        }
+    }
+
+    @Test
+    fun `탈퇴 유예 중이면 메인 대신 유예 화면으로 이동한다`() = runTest {
+        every { userAccountRepository.userAccount } returns flowOf(account.copy(withdrawal = Withdrawal(null)))
+
+        createViewModel().sideEffect.test {
+            assertEquals(SplashSideEffect.NavigateToWithdrawalPending, awaitItem())
         }
     }
 
