@@ -60,7 +60,6 @@ class SentQuestionDetailViewModel @Inject constructor(
                         answers = emptyList()
                         uiStateFlow.value = SentQuestionDetailUiState(card = result.data.card.toUiModel(), isLoading = false)
                         loadAnswers(postId)
-                        viewModelScope.launch { directionRepository.markAnswersRead(postId) }
                     }
 
                     is AppResult.Error -> {
@@ -80,7 +79,11 @@ class SentQuestionDetailViewModel @Inject constructor(
                 when (result) {
                     AppResult.Loading -> Unit
 
-                    is AppResult.Success -> setAnswers(result.data)
+                    is AppResult.Success -> {
+                        setAnswers(result.data)
+                        // 답변을 보여준 뒤에만 읽음 처리한다. 불러오지 못한 답변은 새 답변으로 남긴다.
+                        viewModelScope.launch { directionRepository.markAnswersRead(postId) }
+                    }
 
                     is AppResult.Error -> {
                         _sideEffect.send(SentQuestionDetailSideEffect.ShowSnackbar(result.error.toUiMessage()))
