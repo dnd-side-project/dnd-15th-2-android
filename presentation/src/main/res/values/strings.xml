@@ -217,6 +217,11 @@
     <string name="received_detail_answer_reviewing">검토 중</string>
     <string name="received_detail_answer_delayed">아직 공개되지 않았어요</string>
     <string name="received_detail_answer_refresh">새로고침</string>
+    <string name="received_detail_answer_placeholder">답변을 보내보세요!</string>
+    <string name="received_detail_answer_blocked_reviewing">답변을 검토하고 있어요.</string>
+    <string name="received_detail_answer_blocked_answered">이미 답변한 질문이에요.</string>
+    <string name="received_detail_answer_too_long">답변은 %1$d자까지 보낼 수 있어요. (%2$d/%1$d)</string>
+    <string name="received_detail_answer_send">답변 보내기</string>
 
     <!-- 푸시 알림 -->
     <string name="push_channel_name">Qello 알림</string>

@@ -11,6 +11,7 @@ import com.qello.domain.repository.InboxRepository
 import com.qello.domain.result.AppError
 import com.qello.domain.result.AppResult
 import com.qello.domain.result.asResult
+import com.qello.domain.validation.AnswerBody
 import com.qello.presentation.mapper.toUiMessage
 import com.qello.presentation.mapper.toUiModel
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -48,6 +49,8 @@ class ReceivedQuestionDetailViewModel @Inject constructor(
     private var loadedPostRecipientId: Long? = null
     private var detail: InboxDetail? = null
     private var answers: List<Answer> = emptyList()
+
+    private var unconfirmedSubmission: AnswerSubmission? = null
 
     private var isScreenResumed = false
     private var remainingPublicationChecks = 0
@@ -104,14 +107,22 @@ class ReceivedQuestionDetailViewModel @Inject constructor(
     }
 
     fun onAnswerSubmit(bodyText: String) {
-        if (bodyText.isBlank()) return
+        val body = AnswerBody.normalize(bodyText)
+        if (body.isEmpty() || AnswerBody.length(body) > AnswerBody.MAX_LENGTH) return
+        if (!uiStateFlow.value.canWriteAnswer) return
         val postRecipientId = loadedPostRecipientId ?: return
+
+        // 접수됐지만 응답만 받지 못했을 수 있다. 같은 글은 같은 키로 보내야 서버가 기존 결과를 돌려준다
+        val submission = unconfirmedSubmission?.takeIf { it.body == body }
+            ?: AnswerSubmission(body = body, idempotencyKey = UUID.randomUUID().toString())
+        unconfirmedSubmission = submission
+        uiStateFlow.value = uiStateFlow.value.copy(isSubmittingAnswer = true)
 
         suspend {
             inboxRepository.submitAnswer(
                 postRecipientId = postRecipientId,
-                bodyText = bodyText,
-                idempotencyKey = UUID.randomUUID().toString(),
+                bodyText = submission.body,
+                idempotencyKey = submission.idempotencyKey,
             )
         }
             .asFlow()
@@ -121,11 +132,13 @@ class ReceivedQuestionDetailViewModel @Inject constructor(
                     AppResult.Loading -> Unit
 
                     is AppResult.Success -> {
-                        onAnswerAccepted(answerId = result.data, bodyText = bodyText)
+                        unconfirmedSubmission = null
+                        onAnswerAccepted(answerId = result.data, bodyText = submission.body)
                         _sideEffect.send(ReceivedQuestionDetailSideEffect.AnswerSubmitted)
                     }
 
                     is AppResult.Error -> {
+                        uiStateFlow.value = uiStateFlow.value.copy(isSubmittingAnswer = false)
                         _sideEffect.send(ReceivedQuestionDetailSideEffect.ShowSnackbar(result.error.toUiMessage()))
                     }
                 }
@@ -135,7 +148,8 @@ class ReceivedQuestionDetailViewModel @Inject constructor(
 
     private fun onAnswerAccepted(answerId: Long, bodyText: String) {
         uiStateFlow.value = uiStateFlow.value.copy(
-            pendingAnswer = PendingAnswerUiModel(answerId = answerId, bodyText = bodyText.trim()),
+            pendingAnswer = PendingAnswerUiModel(answerId = answerId, bodyText = bodyText),
+            isSubmittingAnswer = false,
         )
         remainingPublicationChecks = MAX_PUBLICATION_CHECKS
         checkPublicationWhileResumed()
@@ -364,6 +378,9 @@ class ReceivedQuestionDetailViewModel @Inject constructor(
         this.answers = answers
         uiStateFlow.value = uiStateFlow.value.copy(answers = answers.map { it.toUiModel() })
     }
+
+    /** 접수를 확인하지 못한 전송. */
+    private data class AnswerSubmission(val body: String, val idempotencyKey: String)
 
     private companion object {
         const val STOP_TIMEOUT_MILLIS = 5_000L
