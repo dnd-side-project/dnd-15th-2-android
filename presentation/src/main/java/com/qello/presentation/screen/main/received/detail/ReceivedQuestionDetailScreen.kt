@@ -34,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +47,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.qello.presentation.R
+import com.qello.presentation.common.rememberSinglePhotoPicker
 import com.qello.presentation.designsystem.component.bottomsheet.QelloMoreBottomSheet
 import com.qello.presentation.designsystem.component.image.QelloReportBottomSheet
 import com.qello.presentation.designsystem.component.bottomsheet.QelloReportCompleteOverlay
@@ -80,7 +82,10 @@ fun ReceivedQuestionDetailScreen(
 
     val listState = rememberLazyListState()
 
-    var commentInput by remember { mutableStateOf("") }
+    val photoPicker = rememberSinglePhotoPicker(onPhotoPicked = viewModel::onAnswerPhotoPicked)
+
+    // 사진을 고르는 동안 화면이 다시 만들어져도 쓴 글을 잃지 않는다
+    var commentInput by rememberSaveable { mutableStateOf("") }
 
     var showPostMoreSheet by remember { mutableStateOf(false) }
     var showPostReportSheet by remember { mutableStateOf(false) }
@@ -254,6 +259,8 @@ fun ReceivedQuestionDetailScreen(
                 value = commentInput,
                 onValueChange = { commentInput = it },
                 uiState = uiState,
+                onPickPhoto = photoPicker::launch,
+                onRemovePhoto = viewModel::onAnswerPhotoRemoved,
                 onSubmit = { viewModel.onAnswerSubmit(commentInput) },
             )
         }

@@ -4,19 +4,23 @@ import app.cash.turbine.test
 import com.qello.domain.model.Answer
 import com.qello.domain.model.InboxCard
 import com.qello.domain.model.InboxDetail
+import com.qello.domain.model.MediaAsset
 import com.qello.domain.model.PostReaction
 import com.qello.domain.model.PostRecipientStatus
 import com.qello.domain.repository.DirectionRepository
 import com.qello.domain.repository.InboxRepository
+import com.qello.domain.repository.MediaRepository
 import com.qello.domain.result.AppError
 import com.qello.presentation.R
 import com.qello.presentation.model.UiMessage
 import com.qello.presentation.testing.MainDispatcherRule
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.plus
 import kotlinx.coroutines.test.TestScope
@@ -57,8 +61,10 @@ class ReceivedQuestionDetailViewModelTest {
         }
     }
 
+    private val mediaRepository = mockk<MediaRepository>()
+
     private fun TestScope.createViewModel() =
-        ReceivedQuestionDetailViewModel(inboxRepository, directionRepository).also { viewModel ->
+        ReceivedQuestionDetailViewModel(inboxRepository, directionRepository, mediaRepository).also { viewModel ->
             viewModel.uiState.launchIn(backgroundScope + UnconfinedTestDispatcher(testScheduler))
             viewModel.load(RECIPIENT_ID)
             viewModel.onScreenResumed()
@@ -366,6 +372,135 @@ class ReceivedQuestionDetailViewModelTest {
         assertEquals(1, requests.size)
     }
 
+    private fun stubUpload(uri: String): CompletableDeferred<MediaAsset> {
+        val upload = CompletableDeferred<MediaAsset>()
+        every { mediaRepository.uploadImage(uri) } returns flow { emit(upload.await()) }
+        return upload
+    }
+
+    private fun ready(mediaId: Long) = MediaAsset(mediaId = mediaId, isReady = true)
+
+    private fun ReceivedQuestionDetailViewModel.attachPhoto(mediaId: Long, uri: String = PHOTO) {
+        stubUpload(uri).complete(ready(mediaId))
+        onAnswerPhotoPicked(uri)
+    }
+
+    @Test
+    fun `사진 업로드 중에는 전송하지 않고 끝나면 사진과 함께 전송한다`() = runTest {
+        val upload = stubUpload(PHOTO)
+        val viewModel = createViewModel()
+
+        viewModel.onAnswerPhotoPicked(PHOTO)
+        viewModel.onAnswerSubmit("비가 와요")
+        assertEquals(AnswerPhotoUiModel(PHOTO), viewModel.state.answerPhoto)
+        coVerify(exactly = 0) { inboxRepository.submitAnswer(any(), any(), any(), any()) }
+
+        upload.complete(ready(7L))
+        viewModel.onAnswerSubmit("비가 와요")
+        coVerify(exactly = 1) { inboxRepository.submitAnswer(RECIPIENT_ID, "비가 와요", listOf(7L), any()) }
+    }
+
+    @Test
+    fun `접수되면 검토 중 답변에 사진을 보여주고 입력창의 사진은 비운다`() = runTest {
+        val viewModel = createViewModel()
+        viewModel.attachPhoto(mediaId = 7L)
+
+        viewModel.onAnswerSubmit("비가 와요")
+
+        assertEquals(PendingAnswerUiModel(MY_ANSWER_ID, "비가 와요", PHOTO), viewModel.state.pendingAnswer)
+        assertNull(viewModel.state.answerPhoto)
+    }
+
+    @Test
+    fun `사진만으로는 전송하지 않는다`() = runTest {
+        val viewModel = createViewModel()
+        viewModel.attachPhoto(mediaId = 7L)
+
+        viewModel.onAnswerSubmit(" ")
+
+        assertEquals(AnswerPhotoUiModel(PHOTO, 7L), viewModel.state.answerPhoto)
+        coVerify(exactly = 0) { inboxRepository.submitAnswer(any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `업로드에 실패하면 사진을 지우고 이유를 안내한다`() = runTest {
+        val upload = stubUpload(PHOTO)
+        val viewModel = createViewModel()
+        viewModel.onAnswerPhotoPicked(PHOTO)
+
+        viewModel.sideEffect.test {
+            upload.completeExceptionally(networkError())
+            assertEquals(snackbar(R.string.error_network), awaitItem())
+        }
+        assertNull(viewModel.state.answerPhoto)
+    }
+
+    @Test
+    fun `거절된 사진은 지우고 이유를 안내한다`() = runTest {
+        val upload = stubUpload(PHOTO)
+        val viewModel = createViewModel()
+        viewModel.onAnswerPhotoPicked(PHOTO)
+
+        viewModel.sideEffect.test {
+            upload.complete(MediaAsset(mediaId = 7L, isReady = false))
+            assertEquals(snackbar(R.string.question_compose_photo_rejected), awaitItem())
+        }
+        assertNull(viewModel.state.answerPhoto)
+    }
+
+    @Test
+    fun `사진을 바꾸거나 지우면 이전 업로드 결과를 무시한다`() = runTest {
+        val previous = stubUpload(PHOTO)
+        val latest = stubUpload(OTHER_PHOTO)
+        val viewModel = createViewModel()
+        viewModel.onAnswerPhotoPicked(PHOTO)
+        viewModel.onAnswerPhotoPicked(OTHER_PHOTO)
+
+        previous.complete(ready(7L))
+        assertEquals(AnswerPhotoUiModel(OTHER_PHOTO), viewModel.state.answerPhoto)
+
+        viewModel.onAnswerPhotoRemoved()
+        latest.complete(ready(8L))
+        assertNull(viewModel.state.answerPhoto)
+    }
+
+    @Test
+    fun `전송에 실패하면 사진을 남기고 그대로 재시도할 때만 같은 키를 쓴다`() = runTest {
+        val keys = mutableListOf<String>()
+        val requests = stubSubmit(keys)
+        val viewModel = createViewModel()
+        viewModel.attachPhoto(mediaId = 7L)
+        viewModel.onAnswerSubmit("비가 와요")
+        requests.last().completeExceptionally(networkError())
+        assertEquals(AnswerPhotoUiModel(PHOTO, 7L), viewModel.state.answerPhoto)
+
+        viewModel.onAnswerSubmit("비가 와요")
+        requests.last().completeExceptionally(networkError())
+        assertEquals(1, keys.toSet().size)
+
+        viewModel.attachPhoto(mediaId = 8L, uri = OTHER_PHOTO)
+        viewModel.onAnswerSubmit("비가 와요")
+        assertEquals(3, keys.size)
+        assertEquals(2, keys.toSet().size)
+    }
+
+    @Test
+    fun `전송 중에는 사진을 바꾸거나 지울 수 없다`() = runTest {
+        stubSubmit()
+        stubUpload(OTHER_PHOTO)
+        val viewModel = createViewModel()
+        viewModel.attachPhoto(mediaId = 7L)
+        viewModel.onAnswerSubmit("비가 와요")
+
+        viewModel.onAnswerPhotoPicked(OTHER_PHOTO)
+        viewModel.onAnswerPhotoRemoved()
+
+        assertEquals(AnswerPhotoUiModel(PHOTO, 7L), viewModel.state.answerPhoto)
+    }
+
+    private fun snackbar(messageRes: Int) =
+        ReceivedQuestionDetailSideEffect.ShowSnackbar(UiMessage.Resource(messageRes))
+
     private fun detail(answerCount: Long) = InboxDetail(
         card = InboxCard(
             postRecipientId = RECIPIENT_ID,
@@ -409,5 +544,7 @@ class ReceivedQuestionDetailViewModelTest {
         const val POST_ID = 10L
         const val MY_ANSWER_ID = 100L
         const val OTHER_ANSWER_ID = 200L
+        const val PHOTO = "content://photo/1"
+        const val OTHER_PHOTO = "content://photo/2"
     }
 }
