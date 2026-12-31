@@ -120,6 +120,8 @@
     <string name="terms_title_privacy">개인정보 처리방침</string>
     <string name="terms_title_location">위치기반서비스 이용약관</string>
     <string name="terms_effective_date">시행일 %1$s</string>
+    <string name="sent_list_load_error">질문을 불러오지 못했어요.</string>
+    <string name="sent_list_load_retry">다시 시도</string>
     <string name="terms_load_error">약관을 불러오지 못했어요.</string>
     <string name="terms_load_retry">다시 시도</string>
     <string name="terms_policy_title">약관 및 정책</string>
