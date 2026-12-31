@@ -3,6 +3,7 @@ package com.qello.data.repository
 import com.qello.data.di.mapResponseExceptions
 import com.qello.data.di.validateApiResponse
 import com.qello.data.local.app.AppVersionReader
+import com.qello.data.local.datastore.InMemoryDataStore
 import com.qello.data.local.datastore.UserPreferencesDataSource
 import com.qello.data.remote.datasource.impl.AppDataSourceImpl
 import com.qello.domain.model.AppUpdate
@@ -22,7 +23,6 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
-import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.first
@@ -39,11 +39,10 @@ import java.io.IOException
 class AppBootstrapRepositoryImplTest {
     private var requestCount = 0
     private val appVersionReader = mockk<AppVersionReader>()
-    private val userPreferencesDataSource = mockk<UserPreferencesDataSource>()
+    private val userPreferencesDataSource = UserPreferencesDataSource(InMemoryDataStore())
 
     init {
         every { appVersionReader.read() } returns AppVersion(1, 0, 0)
-        coEvery { userPreferencesDataSource.getHiddenNoticeIds() } returns emptySet()
     }
 
     private fun TestScope.repository(
@@ -137,7 +136,7 @@ class AppBootstrapRepositoryImplTest {
 
     @Test
     fun `숨긴 공지는 빼고 서버 순서를 유지한다`() = runTest {
-        coEvery { userPreferencesDataSource.getHiddenNoticeIds() } returns setOf(2L)
+        userPreferencesDataSource.addHiddenNoticeId(2L)
 
         val notices = repository(bootstrap(notices = "[${notice(3)},${notice(2)},${notice(1)}]"))
             .getBootstrap()
@@ -186,6 +185,71 @@ class AppBootstrapRepositoryImplTest {
         repository.getBootstrap().first()
 
         assertEquals(2, requestCount)
+    }
+
+    @Test
+    fun `받아 둔 정책이 없으면 저장된 필수 업데이트가 없다`() = runTest {
+        assertNull(repository(networkError).getSavedRequiredUpdate().first())
+    }
+
+    @Test
+    fun `필수 업데이트였다면 조회하지 못해도 저장된 정책으로 알 수 있다`() = runTest {
+        repository(bootstrap(versionPolicy = policy("1.0.1", "1.2.0"))).getBootstrap().first()
+
+        assertEquals(
+            AppUpdate(AppVersion(1, 0, 0), AppVersion(1, 2, 0), STORE_URL, isRequired = true),
+            repository(networkError).getSavedRequiredUpdate().first(),
+        )
+    }
+
+    @Test
+    fun `앱을 최소 버전으로 업데이트하면 저장된 정책으로 막지 않는다`() = runTest {
+        repository(bootstrap(versionPolicy = policy("1.0.1", "1.2.0"))).getBootstrap().first()
+        every { appVersionReader.read() } returns AppVersion(1, 0, 1)
+
+        assertNull(repository(networkError).getSavedRequiredUpdate().first())
+    }
+
+    @Test
+    fun `권장 업데이트는 저장된 필수 업데이트가 아니다`() = runTest {
+        repository(bootstrap(versionPolicy = policy("1.0.0", "1.2.0"))).getBootstrap().first()
+
+        assertNull(repository(networkError).getSavedRequiredUpdate().first())
+    }
+
+    @Test
+    fun `서버가 정책을 완화하거나 없애면 저장된 정책도 바뀐다`() = runTest {
+        for (relaxed in listOf(policy("1.0.0", "1.2.0"), "null")) {
+            requestCount = 0
+            val repository = repository(bootstrap(versionPolicy = policy("1.0.1", "1.2.0")), bootstrap(versionPolicy = relaxed))
+            repository.getBootstrap().first()
+            assertEquals(true, repository.getSavedRequiredUpdate().first()?.isRequired)
+
+            repository.getBootstrap().first()
+
+            assertNull("완화한 정책: $relaxed", repository.getSavedRequiredUpdate().first())
+        }
+    }
+
+    @Test
+    fun `잘못된 형식의 정책을 받으면 저장된 정책을 그대로 둔다`() = runTest {
+        val repository = repository(
+            bootstrap(versionPolicy = policy("1.0.1", "1.2.0")),
+            bootstrap(versionPolicy = policy("1.1", "1.2.0")),
+        )
+        repeat(2) { repository.getBootstrap().first() }
+
+        assertEquals(true, repository.getSavedRequiredUpdate().first()?.isRequired)
+    }
+
+    @Test
+    fun `계정을 지워도 저장된 정책은 남는다`() = runTest {
+        val repository = repository(bootstrap(versionPolicy = policy("1.0.1", "1.2.0")))
+        repository.getBootstrap().first()
+
+        userPreferencesDataSource.clearAccount()
+
+        assertEquals(true, repository.getSavedRequiredUpdate().first()?.isRequired)
     }
 
     private companion object {
