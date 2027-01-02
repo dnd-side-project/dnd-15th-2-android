@@ -1,5 +1,6 @@
 package com.qello.data.di
 
+import com.qello.domain.model.AppVersion
 import com.qello.domain.result.AppError
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -8,7 +9,9 @@ import io.ktor.client.engine.mock.MockRequestHandler
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.HttpResponseValidator
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.request.get
+import io.ktor.client.request.post
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
@@ -25,16 +28,19 @@ import java.io.IOException
 
 /** NetworkModule의 API 클라이언트와 같은 에러 처리 설정에서 예외가 어떤 [AppError]로 바뀌는지 확인한다. */
 class NetworkErrorMappingTest {
+    private var versionRejectedCount = 0
+
     @Serializable
     private data class SampleResponse(val id: Long, val name: String)
 
     private fun clientRespondingWith(handler: MockRequestHandler) = HttpClient(MockEngine(handler)) {
         expectSuccess = false
+        defaultRequest { appVersionHeaders(AppVersion(1, 10, 0)) }
         install(ContentNegotiation) {
             json(Json { ignoreUnknownKeys = true })
         }
         HttpResponseValidator {
-            validateApiResponse()
+            validateApiResponse(onVersionRejected = { versionRejectedCount++ })
             mapResponseExceptions()
         }
     }
@@ -113,5 +119,41 @@ class NetworkErrorMappingTest {
         error as AppError.Server
         assertEquals(500, error.status)
         assertEquals("INTERNAL", error.code)
+    }
+
+    private fun clientRejectingWith(status: HttpStatusCode, code: String) = clientRespondingWith {
+        respond(
+            content = """{ "message": "거절", "errorDetail": { "code": "$code" } }""",
+            status = status,
+            headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+        )
+    }
+
+    @Test
+    fun `모든 요청에 플랫폼과 앱 버전을 하나씩 보낸다`() = runTest {
+        val client = clientRespondingWith { request ->
+            assertEquals(listOf("ANDROID"), request.headers.getAll("X-App-Platform"))
+            assertEquals(listOf("1.10.0"), request.headers.getAll("X-App-Version"))
+            respond(content = "", status = HttpStatusCode.NoContent)
+        }
+
+        client.get("https://api.test/app/bootstrap")
+        client.post("https://api.test/auth/token")
+    }
+
+    @Test
+    fun `지원하지 않는 버전으로 거절되면 알리고 Server로 바뀐다`() = runTest {
+        val error = clientRejectingWith(HttpStatusCode.UpgradeRequired, "APP-APP-001").requestError()
+
+        assertEquals(426, (error as? AppError.Server)?.status)
+        assertEquals(1, versionRejectedCount)
+    }
+
+    @Test
+    fun `다른 오류는 버전 거절로 알리지 않는다`() = runTest {
+        clientRejectingWith(HttpStatusCode.BadRequest, "APP-VAL-001").requestError()
+        clientRejectingWith(HttpStatusCode.ServiceUnavailable, "APP-INFRA-001").requestError()
+
+        assertEquals(0, versionRejectedCount)
     }
 }
