@@ -1,5 +1,6 @@
 package com.qello.presentation.navigation
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
@@ -13,17 +14,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.qello.presentation.R
+import com.qello.presentation.common.openUriOrLog
 import com.qello.presentation.navigation.login.LoginNavKey
 import com.qello.presentation.navigation.login.loginEntries
 import com.qello.presentation.navigation.main.MainNavKey
 import com.qello.presentation.navigation.main.mainEntries
 import com.qello.presentation.screen.splash.SplashScreen
+import com.qello.presentation.screen.splash.component.AppUpdateDialog
 import com.qello.presentation.screen.withdrawal.WithdrawalPendingScreen
 import kotlinx.coroutines.launch
 
@@ -50,6 +54,9 @@ fun AppNavHost(
     )
     val navigator = remember(navigationState) { Navigator(navigationState) }
     val account by viewModel.account.collectAsStateWithLifecycle()
+    val requiredUpdate by viewModel.requiredUpdate.collectAsStateWithLifecycle()
+    val uriHandler = LocalUriHandler.current
+    val activity = LocalActivity.current
     val resources = LocalResources.current
     val coroutineScope = rememberCoroutineScope()
 
@@ -104,4 +111,13 @@ fun AppNavHost(
         transitionSpec = { fadeIn(animationSpec = tween(300)) togetherWith ExitTransition.None },
         popTransitionSpec = { EnterTransition.None togetherWith fadeOut(animationSpec = tween(300)) },
     )
+
+    // 스플래시는 버전을 직접 확인해 안내하므로 겹쳐 띄우지 않는다.
+    requiredUpdate?.takeIf { navigationState.currentTopLevelKey != AppNavKey.Splash }?.let { update ->
+        AppUpdateDialog(
+            update = update,
+            onUpdateClick = { uriHandler.openUriOrLog(update.storeUrl) },
+            onDismissClick = { activity?.finish() },
+        )
+    }
 }

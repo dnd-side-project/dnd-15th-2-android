@@ -43,6 +43,8 @@ class AccountWithdrawalTest {
     private var accountStatus = "ACTIVE"
     private var isAccessTokenExpired = false
     private var isCredentialRevoked = false
+    private var isVersionRejected = false
+    private var versionRejectedCount = 0
     private var withdrawalError: String? = null
     private val requests = mutableListOf<String>()
 
@@ -51,6 +53,8 @@ class AccountWithdrawalTest {
             val path = request.url.encodedPath.trimStart('/')
             requests += "${request.method.value} $path"
             when {
+                path == "auth/token" && isVersionRejected -> error(HttpStatusCode.UpgradeRequired, "APP-APP-001")
+
                 path == "auth/token" && isCredentialRevoked -> error(HttpStatusCode.Unauthorized, "AUT-APP-002")
 
                 path == "auth/token" -> {
@@ -80,7 +84,7 @@ class AccountWithdrawalTest {
             }
         }
         HttpResponseValidator {
-            validateApiResponse()
+            validateApiResponse(onVersionRejected = { versionRejectedCount++ })
             mapResponseExceptions()
         }
     }
@@ -217,6 +221,19 @@ class AccountWithdrawalTest {
         assertEquals(401, (error as? AppError.Server)?.status)
         assertNull(preferences.getDeviceCredential())
         assertNull(withdrawal())
+    }
+
+    @Test
+    fun `토큰 재발급이 지원하지 않는 버전으로 거절되면 알리고 계정 정보는 남긴다`() = runTest {
+        signUp()
+        isAccessTokenExpired = true
+        isVersionRejected = true
+
+        val error = runCatching { createRepository().requestWithdrawal().first() }.exceptionOrNull()
+
+        assertEquals(426, (error as? AppError.Server)?.status)
+        assertEquals(1, versionRejectedCount)
+        assertNotNull(preferences.getDeviceCredential())
     }
 
     @Test

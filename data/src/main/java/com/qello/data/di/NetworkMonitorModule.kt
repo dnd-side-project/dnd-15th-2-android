@@ -1,6 +1,8 @@
 package com.qello.data.di
 
 import com.qello.data.network.AndroidNetworkMonitor
+import com.qello.data.network.AppVersionRejectionNotifier
+import com.qello.domain.network.AppVersionMonitor
 import com.qello.domain.network.NetworkMonitor
 import dagger.Binds
 import dagger.Module
@@ -17,4 +19,9 @@ interface NetworkMonitorModule {
     fun bindsNetworkMonitor(
         impl: AndroidNetworkMonitor,
     ): NetworkMonitor
+
+    @Binds
+    fun bindsAppVersionMonitor(
+        impl: AppVersionRejectionNotifier,
+    ): AppVersionMonitor
 }
